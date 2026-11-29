@@ -55,7 +55,7 @@ function QuestCard({ quest, onComplete, paused = false }) {
         </div>
         <span className="recovery-quest-card__connector" aria-hidden="true"><AppIcon name="arrow" /></span>
         <div className="recovery-quest-card__action">
-          <span>FORFEIT</span>
+          <span>MISSED TASK PENALTY</span>
           <strong>{quest.accountabilityActionTitle}</strong>
           <p>{quest.accountabilityActionDescription}</p>
         </div>
@@ -106,7 +106,7 @@ export default function RecoveryQuestsPage() {
       kind: event.type === 'sixth-quest-threshold' ? 'historical-threshold' : event.type === 'dp-redemption' ? 'redemption' : 'expiry',
       date: event.occurredAt,
       title: event.type === 'sixth-quest-threshold' ? 'Earlier Grace Point deduction' : event.type === 'dp-redemption' ? 'Discipline Point redemption' : 'Missed Task Penalty expired',
-      detail: event.type === 'sixth-quest-threshold' ? 'Saved under an earlier rule and kept for your history.' : event.type === 'dp-redemption' ? 'One Grace Point was added through redemption.' : 'One Grace Point was deducted when a penalty expired.',
+      detail: event.type === 'sixth-quest-threshold' ? 'Saved under an earlier rule and kept for your history.' : event.type === 'dp-redemption' ? 'One Grace Point was added through redemption.' : 'One Grace Point was deducted when the Missed Task Penalty deadline passed.',
       appliedAmount: Math.abs(event.delta),
     })),
   }), [gracePoints, gracePointTransactions]);
@@ -138,7 +138,7 @@ export default function RecoveryQuestsPage() {
   return (
     <div className={`recovery-page${reduceMotion ? ' recovery-page--reduced-motion' : ''}`}>
       <header className="recovery-page__heading">
-        <div><p className="app-eyebrow">A MISSED TASK · YOUR COMMITMENT</p><h1>Missed Task Penalties</h1><p>Complete the action you chose for a Task you missed.</p></div>
+        <div><p className="app-eyebrow">A MISSED TASK · YOUR COMMITMENT</p><h1>Missed Task Penalties</h1><p>Complete the Missed Task Penalty you chose for a Task you missed.</p></div>
         <Link className="recovery-page__back-link" to="/app/tasks"><AppIcon name="tasks" />View Daily Tasks</Link>
       </header>
 
@@ -147,7 +147,7 @@ export default function RecoveryQuestsPage() {
 
       <div className="recovery-summary-grid">
         <section className="app-panel recovery-count-summary" aria-label="Missed Task Penalty status summary">
-          <div className="recovery-count-summary__heading"><div><p className="app-eyebrow">PENALTY HISTORY</p><h2>Current overview</h2></div><span className="recovery-count-summary__window"><AppIcon name="clock" />72-hour deadline</span></div>
+          <div className="recovery-count-summary__heading"><div><p className="app-eyebrow">MISSED TASK PENALTY HISTORY</p><h2>Current overview</h2></div><span className="recovery-count-summary__window"><AppIcon name="clock" />72-hour deadline</span></div>
           <div className="recovery-count-grid">
             <div className="is-active"><strong>{counts.active}</strong><span>Active</span></div>
             <div><strong>{counts.completed}</strong><span>Completed</span></div>
@@ -159,17 +159,17 @@ export default function RecoveryQuestsPage() {
       </div>
 
       <section className="recovery-quest-section" aria-labelledby="recovery-quest-list-title">
-        <div className="recovery-quest-section__heading"><div><p className="app-eyebrow">YOUR COMMITMENTS</p><h2 id="recovery-quest-list-title">Penalty history</h2><p>Each penalty is the action you chose for a Task you missed.</p></div></div>
+        <div className="recovery-quest-section__heading"><div><p className="app-eyebrow">YOUR COMMITMENTS</p><h2 id="recovery-quest-list-title">Missed Task Penalty history</h2><p>Each Missed Task Penalty is the action you chose for a Task you missed.</p></div></div>
         <div className="recovery-tabs" role="group" aria-label="Filter Missed Task Penalties">
           {filters.map((item) => <button key={item.id} type="button" aria-pressed={filter === item.id} className={filter === item.id ? 'is-selected' : ''} onClick={() => setFilter(item.id)}>{item.label}<span>{item.id === 'all' ? quests.length : counts[item.id] ?? 0}</span></button>)}
         </div>
         {recoveryLoading && !recoveryLoaded && quests.length === 0 ? <PageLoadingSkeleton variant="rows" compact label="Loading Missed Task Penalty records" /> : filteredQuests.length ? <div className="recovery-quest-list">
           {filteredQuests.map((quest) => <QuestCard key={quest.id} quest={quest} onComplete={setConfirmQuest} paused={isEmergencyPauseActive} />)}
-        </div> : <div className="recovery-empty-state"><span><AppIcon name="recovery" /></span><h3>{filter === 'active' ? 'No active Missed Task Penalties' : 'No records in this view'}</h3><p>{filter === 'active' ? 'When an original scheduled Task is finalized as missed, its saved Forfeit appears here.' : 'Completed, expired and earlier cleared records remain available in All.'}</p></div>}
+        </div> : <div className="recovery-empty-state"><span><AppIcon name="recovery" /></span><h3>{filter === 'active' ? 'No active Missed Task Penalties' : 'No records in this view'}</h3><p>{filter === 'active' ? 'When a scheduled Task is marked as missed, its Missed Task Penalty appears here.' : 'Completed, expired and earlier cleared records remain available in All.'}</p></div>}
       </section>
 
       <div className="recovery-rules-grid">
-        <article className="app-panel recovery-rule-card"><span className="recovery-rule-card__icon"><AppIcon name="clock" /></span><div><p className="app-eyebrow">TIME TO COMPLETE</p><h3>Exactly 72 hours</h3><p>Complete each penalty within 72 hours. Emergency Pause stops the countdown and preserves the time left.</p></div></article>
+        <article className="app-panel recovery-rule-card"><span className="recovery-rule-card__icon"><AppIcon name="clock" /></span><div><p className="app-eyebrow">TIME TO COMPLETE</p><h3>Exactly 72 hours</h3><p>Complete each Missed Task Penalty within 72 hours. Emergency Pause stops the countdown and preserves the time left.</p></div></article>
         <article className="app-panel recovery-rule-card"><span className="recovery-rule-card__icon recovery-rule-card__icon--warning"><AppIcon name="shield" /></span><div><p className="app-eyebrow">GRACE POINTS</p><h3>One point after 72 hours</h3><p>A Missed Task Penalty that is still unfinished at its deadline deducts one Grace Point.</p></div></article>
       </div>
 
@@ -180,7 +180,7 @@ export default function RecoveryQuestsPage() {
           <p className="app-eyebrow">COMPLETION CONFIRMATION</p>
           <h2 id="recovery-confirm-title">Complete this Missed Task Penalty?</h2>
           <p id="recovery-confirm-description">Confirm that you completed the action committed to when this task was missed.</p>
-          <div className="recovery-confirm-modal__details"><span>ORIGINAL MISSED TASK</span><strong>{confirmQuest.sourceTaskName}</strong><span>FORFEIT</span><strong>{confirmQuest.accountabilityActionTitle}</strong><p>{confirmQuest.accountabilityActionDescription}</p></div>
+          <div className="recovery-confirm-modal__details"><span>MISSED TASK</span><strong>{confirmQuest.sourceTaskName}</strong><span>MISSED TASK PENALTY</span><strong>{confirmQuest.accountabilityActionTitle}</strong><p>{confirmQuest.accountabilityActionDescription}</p></div>
           <p className="recovery-confirm-modal__note">Completion is saved to this progression run. It does not require proof, restore Grace Points or award XP.</p>
           <div className="recovery-confirm-modal__actions"><button type="button" className="recovery-confirm-modal__cancel" onClick={() => setConfirmQuest(null)}>Keep Active</button><button type="button" className="recovery-complete-button" disabled={isEmergencyPauseActive || submitting} onClick={confirmCompletion}>{submitting ? 'Saving…' : 'Confirm Completion'}</button></div>
         </section>

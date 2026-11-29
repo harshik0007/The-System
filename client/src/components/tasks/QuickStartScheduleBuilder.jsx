@@ -39,7 +39,7 @@ function forfeitWording(title) {
   return title ? `If I miss this Task, I will ${title} within 72 hours.` : '';
 }
 
-function ForfeitChips({ value, onChange, label = 'Choose a Forfeit' }) {
+function ForfeitChips({ value, onChange, label = 'Choose a Missed Task Penalty' }) {
   return <fieldset className="quick-start-forfeit-options">
     <legend>{label}</legend>
     <div className="quick-start-forfeit-options__chips">
@@ -274,7 +274,7 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
     </header>
 
     <nav className="quick-start-progress" aria-label="Quick Start steps">
-      {[['1', 'Your Tasks'], ['2', 'Your Forfeit'], ['3', 'Check and start']].map(([number, label], index) => <div className={`quick-start-progress__step${step === index + 1 ? ' is-current' : step > index + 1 ? ' is-complete' : ''}`} key={number} aria-current={step === index + 1 ? 'step' : undefined}><span>{step > index + 1 ? '✓' : number}</span><strong>{label}</strong></div>)}
+      {[['1', 'Your Tasks'], ['2', 'Missed Task Penalty'], ['3', 'Check and start']].map(([number, label], index) => <div className={`quick-start-progress__step${step === index + 1 ? ' is-current' : step > index + 1 ? ' is-complete' : ''}`} key={number} aria-current={step === index + 1 ? 'step' : undefined}><span>{step > index + 1 ? '✓' : number}</span><strong>{label}</strong></div>)}
     </nav>
 
     {step === 1 && <section className="quick-start-card" aria-labelledby="quick-start-screen-title">
@@ -313,23 +313,23 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
     </section>}
 
     {step === 2 && <section className="quick-start-card" aria-labelledby="quick-start-screen-title">
-      <ScreenHeading step="2" title="What happens if you miss one?" description="Pick a small Forfeit you'll do if you miss a Task. Keep it safe and realistic." />
-      <label className="quick-start-toggle"><input type="checkbox" checked={sameForAll} onChange={(event) => toggleSameForAll(event.target.checked)} /><span className="quick-start-toggle__switch" aria-hidden="true" /><span className="quick-start-toggle__copy"><strong>Same Forfeit for all Tasks</strong><small>Start with one choice and customize individual Tasks if you want.</small></span></label>
+      <ScreenHeading step="2" title="Choose a Missed Task Penalty" description="Choose the safe, realistic action you'll complete if you miss a scheduled Task." />
+      <label className="quick-start-toggle"><input type="checkbox" checked={sameForAll} onChange={(event) => toggleSameForAll(event.target.checked)} /><span className="quick-start-toggle__switch" aria-hidden="true" /><span className="quick-start-toggle__copy"><strong>Use one Missed Task Penalty for all Tasks</strong><small>Start with one action, or customize each Task’s Missed Task Penalty.</small></span></label>
 
       {sameForAll ? <div className="quick-start-shared-forfeit">
         <ForfeitChips value={sharedForfeit} onChange={chooseSharedForfeit} />
-        {sharedForfeit === '__custom__' && <label className="quick-start-field" htmlFor="quick-start-custom-forfeit"><span>Your Forfeit</span><input id="quick-start-custom-forfeit" type="text" maxLength={100} value={customForfeit} onChange={(event) => updateSharedCustomForfeit(event.target.value)} placeholder="Write a safe, realistic Forfeit" /></label>}
-        <div className="quick-start-wording-preview"><p className="app-eyebrow">AUTO-FILLED WORDING</p><p>{sharedWording || 'Choose or enter a Forfeit to fill in the wording.'}</p><button className="quick-start-text-button" type="button" aria-expanded={tasks.some((task) => task.editWording)} onClick={() => setTasks((current) => current.map((task) => ({ ...task, editWording: !task.editWording })))}>{tasks.some((task) => task.editWording) ? 'Hide wording' : 'Edit wording'}</button>
-          {tasks.some((task) => task.editWording) && <label className="quick-start-field" htmlFor="quick-start-shared-wording"><span>Forfeit wording <small>Required</small></span><textarea id="quick-start-shared-wording" rows="3" maxLength={300} value={sharedWording} onChange={(event) => updateSharedWording(event.target.value)} /></label>}
+        {sharedForfeit === '__custom__' && <label className="quick-start-field" htmlFor="quick-start-custom-forfeit"><span>Your Missed Task Penalty</span><input id="quick-start-custom-forfeit" type="text" maxLength={100} value={customForfeit} onChange={(event) => updateSharedCustomForfeit(event.target.value)} placeholder="Name a safe, realistic action" /></label>}
+        <div className="quick-start-wording-preview"><p className="app-eyebrow">MISSED TASK PENALTY</p><p>{sharedWording || 'Choose or enter an action to preview it here.'}</p><button className="quick-start-text-button" type="button" aria-expanded={tasks.some((task) => task.editWording)} onClick={() => setTasks((current) => current.map((task) => ({ ...task, editWording: !task.editWording })))}>{tasks.some((task) => task.editWording) ? 'Hide wording' : 'Edit wording'}</button>
+          {tasks.some((task) => task.editWording) && <label className="quick-start-field" htmlFor="quick-start-shared-wording"><span>Action details <small>Required</small></span><textarea id="quick-start-shared-wording" rows="3" maxLength={300} value={sharedWording} onChange={(event) => updateSharedWording(event.target.value)} /></label>}
         </div>
       </div> : <div className="quick-start-individual-forfeits">
         {tasks.map((task, index) => <article className="quick-start-individual-forfeit" key={task.id}>
           <h3><span>{String(index + 1).padStart(2, '0')}</span>{task.name || 'Unnamed Task'}</h3>
-          <label className="quick-start-field"><span>Forfeit</span><select value={FORFEIT_CHOICES.includes(task.actionTitle) ? task.actionTitle : '__custom__'} onChange={(event) => changeTaskForfeit(task.id, event.target.value)}><option value="">Choose a Forfeit</option>{FORFEIT_CHOICES.map((choice) => <option key={choice} value={choice}>{choice}</option>)}<option value="__custom__">Custom</option></select></label>
-          {(!FORFEIT_CHOICES.includes(task.actionTitle)) && <label className="quick-start-field"><span>Custom Forfeit</span><input type="text" maxLength={100} value={task.actionTitle} onChange={(event) => updateTaskCustomForfeit(task.id, event.target.value)} placeholder="Write a safe, realistic Forfeit" /></label>}
-          <p className="quick-start-wording-preview__text">{task.actionDescription || 'Choose a Forfeit to fill in the wording.'}</p>
+          <label className="quick-start-field"><span>Missed Task Penalty</span><select value={FORFEIT_CHOICES.includes(task.actionTitle) ? task.actionTitle : '__custom__'} onChange={(event) => changeTaskForfeit(task.id, event.target.value)}><option value="">Choose an action</option>{FORFEIT_CHOICES.map((choice) => <option key={choice} value={choice}>{choice}</option>)}<option value="__custom__">Custom</option></select></label>
+          {(!FORFEIT_CHOICES.includes(task.actionTitle)) && <label className="quick-start-field"><span>Custom Missed Task Penalty action</span><input type="text" maxLength={100} value={task.actionTitle} onChange={(event) => updateTaskCustomForfeit(task.id, event.target.value)} placeholder="Name a safe, realistic action" /></label>}
+          <p className="quick-start-wording-preview__text">{task.actionDescription || 'Choose an action to preview it here.'}</p>
           <button className="quick-start-text-button" type="button" aria-expanded={task.editWording} onClick={() => updateTask(task.id, { editWording: !task.editWording })}>{task.editWording ? 'Hide wording' : 'Edit wording'}</button>
-          {task.editWording && <label className="quick-start-field"><span>Forfeit wording <small>Required</small></span><textarea rows="3" maxLength={300} value={task.actionDescription} onChange={(event) => updateTask(task.id, { actionDescription: event.target.value })} /></label>}
+          {task.editWording && <label className="quick-start-field"><span>Action details <small>Required</small></span><textarea rows="3" maxLength={300} value={task.actionDescription} onChange={(event) => updateTask(task.id, { actionDescription: event.target.value })} /></label>}
         </article>)}
       </div>}
 
@@ -337,7 +337,7 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
         <summary>Add a note about what you're working to improve <small>Optional</small></summary>
         <label className="quick-start-field" htmlFor="quick-start-weakness"><span>Your note</span><textarea id="quick-start-weakness" rows="3" maxLength={240} value={weakness} onChange={(event) => updateWeakness(event.target.value)} placeholder="A short reminder for yourself" /></label>
       </details>
-      {attempted && !forfeitStepValid && <p className="quick-start-form-error" role="alert">Every Task needs a Forfeit name of up to 100 characters and wording of up to 300 characters.</p>}
+      {attempted && !forfeitStepValid && <p className="quick-start-form-error" role="alert">Every Task needs a Missed Task Penalty action and details (up to 100 and 300 characters).</p>}
       <div className="quick-start-actions quick-start-actions--split">
         <button className="quick-start-secondary-button" type="button" onClick={() => { setAttempted(false); setStep(1); }}>Back to Tasks</button>
         <button className="quick-start-primary-button" type="button" disabled={!forfeitStepValid} onClick={continueFromForfeits}>Next <AppIcon name="arrow" /></button>
@@ -347,8 +347,8 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
     {step === 3 && <section className="quick-start-card" aria-labelledby="quick-start-screen-title">
       <ScreenHeading step="3" title="Check and start" description="Your plan is ready. Review the details, then begin." />
       <section className="quick-start-review" aria-label="Plan summary">
-        <div className="quick-start-review__heading"><div><p className="app-eyebrow">YOUR DAILY PLAN</p><h3>{tasks.length} Tasks · every day</h3><p>Deadline 12:00 AM IST · Forfeit: {sameForAll ? (sharedForfeit === '__custom__' ? customForfeit || 'custom choice' : sharedForfeit) : 'one choice per Task'}</p></div><button className="quick-start-text-button" type="button" onClick={() => setStep(1)}>Edit Tasks</button></div>
-        <div className="quick-start-review__forfeit-link"><span><AppIcon name="shield" />Forfeit details</span><button className="quick-start-text-button" type="button" onClick={() => setStep(2)}>Edit Forfeit</button></div>
+        <div className="quick-start-review__heading"><div><p className="app-eyebrow">YOUR DAILY PLAN</p><h3>{tasks.length} Tasks · every day</h3><p>Deadline 12:00 AM IST · Missed Task Penalty: {sameForAll ? (sharedForfeit === '__custom__' ? customForfeit || 'custom action' : sharedForfeit) : 'one action per Task'}</p></div><button className="quick-start-text-button" type="button" onClick={() => setStep(1)}>Edit Tasks</button></div>
+        <div className="quick-start-review__forfeit-link"><span><AppIcon name="shield" />Missed Task Penalty details</span><button className="quick-start-text-button" type="button" onClick={() => setStep(2)}>Edit Missed Task Penalty</button></div>
         <ul className="quick-start-review__tasks">
           {tasks.map((task, index) => <li key={task.id}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{task.name}</strong><small>{sameForAll ? (sharedForfeit === '__custom__' ? customForfeit : sharedForfeit) : task.actionTitle}</small></div></li>)}
         </ul>

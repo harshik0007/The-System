@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 const steps = [
   { number: '01', eyebrow: 'GET CLEAR', title: 'Choose one goal.', copy: 'Decide what you want to move forward. You do not need the whole plan yet.' },
   { number: '02', eyebrow: 'MAKE IT DOABLE', title: 'Choose a specific Task.', copy: 'Turn the goal into an action you can schedule within your 1–7-day Task cycle.' },
-  { number: '03', eyebrow: 'GIVE IT A PLACE', title: 'Add its Forfeit.', copy: 'Choose the action linked to that Task in advance, so your plan has a defined next step.' },
+  { number: '03', eyebrow: 'PLAN FOR A MISSED TASK', title: 'Choose its Missed Task Penalty.', copy: 'Decide on a safe, realistic action in advance, so you know what to do if you miss that Task.' },
   { number: '04', eyebrow: 'KEEP GOING', title: 'Follow through, then reset.', copy: 'Complete eligible Tasks to build progress. If you miss one, its linked Missed Task Penalty gives you a route back.' },
 ];
 

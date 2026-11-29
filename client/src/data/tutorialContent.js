@@ -32,7 +32,7 @@ export const tutorialContent = [
     icon: 'recovery',
     layout: 'simple',
     title: 'Missed a Task?',
-    body: `Do your punishment. You chose it in advance, and you have ${RECOVERY_WINDOW_DAYS * 24} hours to finish it.`,
+    body: `Complete the Missed Task Penalty you chose for it. You have ${RECOVERY_WINDOW_DAYS * 24} hours.`,
   },
   {
     icon: 'heart',
@@ -41,7 +41,7 @@ export const tutorialContent = [
     body: 'They keep you in the game. Lose them all and you start over.',
     rows: [
       ['You get', `${GRACE_POINT_START} at the start. There is no maximum.`],
-      ['You lose 1', 'when a punishment runs out of time.'],
+      ['You lose 1', 'if a Missed Task Penalty is unfinished when its deadline passes.'],
       ['Get more', `Swap 1 DP for 1 life. Wait ${redemptionWaitDays} days between swaps.`],
       ['At zero', 'You restart from Origin.'],
     ],
@@ -66,18 +66,17 @@ export const tutorialContent = [
     rows: [
       ['Length', `${EMERGENCY_PAUSE_MIN_DAYS} to ${EMERGENCY_PAUSE_MAX_DAYS} days each time.`],
       ['Limit', `${EMERGENCY_PAUSES_PER_MONTH} uses each month. The app shows how many are left.`],
-      ['While paused', 'No Tasks due and punishment timers stop.'],
+      ['While paused', 'No Tasks are due and Missed Task Penalty timers stop.'],
       ['Ends', 'At your chosen time or month end. Ending early still uses one.'],
     ],
   },
   {
     icon: 'shieldAlert',
     layout: 'rules',
-    title: 'Punishments: the rules',
-    body: 'You pick a punishment for every Task. Miss the Task and you must do it.',
-    note: 'Shown in the app as “Missed Task Penalty”.',
+    title: 'Missed Task Penalties',
+    body: 'Choose a safe, realistic action for each Task. If you miss it, that action becomes due.',
     rows: [
-      ['Time', `${RECOVERY_WINDOW_DAYS * 24} hours to finish it.`],
+      ['Time', `${RECOVERY_WINDOW_DAYS * 24} hours to complete it.`],
       ['While waiting', 'You slowly lose XP every day.'],
       ['Finish in time', 'You keep your life. It gives no XP.'],
       ['Too late', 'You lose 1 life.'],

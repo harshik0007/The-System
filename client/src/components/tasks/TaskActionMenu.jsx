@@ -4,7 +4,7 @@ import AppIcon from '../app/AppIcon.jsx';
 import '../../styles/task-action-menu.css';
 
 const ACTIONS = [
-  { mode: 'details', label: 'View Forfeit', icon: 'shield' },
+  { mode: 'details', label: 'View Missed Task Penalty', icon: 'shield' },
   { mode: 'proof', label: 'Submit Proof', icon: 'tasks' },
   { mode: 'edit', label: 'Edit Task', icon: 'tasks', requiresAllowance: true },
   { mode: 'reschedule', label: 'Reschedule Task', icon: 'clock', requiresAllowance: true },

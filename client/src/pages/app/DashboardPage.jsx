@@ -45,7 +45,7 @@ export default function DashboardPage() {
       kind: event.type === 'sixth-quest-threshold' ? 'historical-threshold' : event.type === 'dp-redemption' ? 'redemption' : 'expiry',
       date: event.occurredAt,
       title: event.type === 'sixth-quest-threshold' ? 'Earlier Grace Point deduction' : event.type === 'dp-redemption' ? 'Discipline Point redemption' : 'Missed Task Penalty expired',
-      detail: event.type === 'sixth-quest-threshold' ? 'Saved under an earlier rule and kept for your history.' : event.type === 'dp-redemption' ? 'One Grace Point was added through redemption.' : 'One Grace Point was deducted when a penalty expired.',
+      detail: event.type === 'sixth-quest-threshold' ? 'Saved under an earlier rule and kept for your history.' : event.type === 'dp-redemption' ? 'One Grace Point was added through redemption.' : 'One Grace Point was deducted when the Missed Task Penalty deadline passed.',
       appliedAmount: Math.abs(event.delta),
     })),
   } : null;
@@ -203,7 +203,7 @@ export default function DashboardPage() {
           <div className="dashboard-side-stack dashboard-side-stack--support">
           <section className="app-panel dashboard-recovery-panel dashboard-reveal" aria-labelledby="dashboard-recovery-heading">
             <div className="app-panel__heading"><div><p className="app-eyebrow">MISSED TASK PENALTIES</p><h2 id="dashboard-recovery-heading">Missed Task Penalties</h2></div><span className="dashboard-panel-count">{activeRecoveryCount} active</span></div>
-            {nearestRecoveryMs !== null && <p className="dashboard-recovery-nearest">Nearest penalty deadline: <strong>{remainingLabel(nearestRecoveryMs)}</strong></p>}
+            {nearestRecoveryMs !== null && <p className="dashboard-recovery-nearest">Nearest Missed Task Penalty deadline: <strong>{remainingLabel(nearestRecoveryMs)}</strong></p>}
             <ul className="dashboard-quest-list">
               {activeRecoveryQuests.slice(0, 2).map((quest) => (
                 <li className="dashboard-quest-list__item dashboard-quest-list__item--active" key={quest.id}>

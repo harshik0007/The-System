@@ -100,7 +100,7 @@ export function completeRecoveryQuest(state, questId, completionDate = new Date(
     date: completionDate,
     questId,
     title: 'Missed Task Penalty completed',
-    detail: `Completed the Forfeit linked to “${quest.originalTaskName}”. No XP was awarded.`,
+    detail: `Completed the Missed Task Penalty linked to “${quest.originalTaskName}”. No XP was awarded.`,
   };
   return {
     ...state,

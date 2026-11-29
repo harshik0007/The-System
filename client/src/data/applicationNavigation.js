@@ -9,9 +9,9 @@ export const applicationNavigation = [
   {
     title: 'My Progress',
     items: [
-      { id: 'tasks', label: 'Tasks', path: '/app/tasks', icon: 'tasks', description: 'View your daily schedule, completion progress and Forfeits.' },
+      { id: 'tasks', label: 'Tasks', path: '/app/tasks', icon: 'tasks', description: 'View your daily schedule, completion progress and Missed Task Penalties.' },
       { id: 'discipline', label: 'Discipline', path: '/app/discipline', icon: 'activity', description: 'Track qualifying days, Rank rewards and your activity history.' },
-      { id: 'recovery-quests', label: 'Missed Task Penalties', path: '/app/recovery-quests', icon: 'recovery', description: 'Manage the Forfeits activated by missed Tasks.' },
+      { id: 'recovery-quests', label: 'Missed Task Penalties', path: '/app/recovery-quests', icon: 'recovery', description: 'Manage Missed Task Penalties activated by missed Tasks.' },
       { id: 'monthly-analysis', label: 'Monthly Analysis', path: '/app/monthly-analysis', icon: 'analysis', description: 'Review monthly Task, Discipline, Missed Task Penalty and Rank history.' },
     ],
   },
