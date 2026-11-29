@@ -403,7 +403,7 @@ export default function SettingsPage() {
     <>
     <main className="settings-page" aria-labelledby="settings-title">
       <header className="settings-page__heading">
-        <div><p className="app-eyebrow">ACCOUNT CONTROL</p><h1 id="settings-title">Settings</h1><p>Manage your account, personalize your experience and control your preferences.</p></div>
+        <div><p className="app-eyebrow">ACCOUNT CONTROL</p><h1 id="settings-title">Settings</h1><p>Manage your account, personalize your experience and control your preferences.</p><Link className="settings-page__rules-link app-action-link" to="/app/getting-started?step=1"><AppIcon name="help" />Review how THE SYSTEM works</Link></div>
         {dirty && <span className="settings-unsaved"><i />Unsaved changes</span>}
       </header>
 

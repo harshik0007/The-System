@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation, useNavigate } from 'react-router-dom';
 import { taskApi } from '../services/taskApi.js';
 import { loadCoreTaskRequests } from './taskBackendLoader.js';
+import { useAuth } from './AuthContext.jsx';
+import { hasAttemptedGettingStartedThisSession, hasSeenGettingStarted, markGettingStartedAttempted } from '../utils/gettingStartedProgress.js';
 
 const TaskBackendContext = createContext(null);
 const EMPTY_ALLOWANCE = Object.freeze({ maximum: 0, used: 0, remaining: 0, weekStart: null, nextResetAt: null, rangeLabel: 'Monday–Sunday · IST', nextResetLabel: 'the next Monday' });
@@ -31,6 +33,7 @@ export function TaskBackendProvider({ children }) {
   const location = useLocation();
   const { pathname } = location;
   const navigate = useNavigate();
+  const { member } = useAuth();
   const [schedule, setSchedule] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [occurrences, setOccurrences] = useState([]);
@@ -226,7 +229,13 @@ export function TaskBackendProvider({ children }) {
 
         if (nextRunId && run?.requiresScheduleSetup && onboardingRunIdRef.current !== nextRunId) {
           onboardingRunIdRef.current = nextRunId;
-          if (runChanged || resetEventMatchesRun) {
+          const isGettingStartedRoute = location.pathname === '/app/getting-started';
+          const isFirstAccountRun = !runChanged && !resetEventMatchesRun && Number(nextProgression.resetCount || 0) === 0;
+          const hasSeenTutorial = hasSeenGettingStarted(member?.id);
+
+          if (isGettingStartedRoute) {
+            markGettingStartedAttempted(member?.id);
+          } else if (runChanged || resetEventMatchesRun || !isFirstAccountRun) {
             if (location.pathname !== '/app/tasks/create') {
               const isManualReset = resetEventMatchesRun && nextProgression.recentReset?.reason === 'manual-reset-and-restart';
               navigate('/app/tasks/create', { replace: true, state: isManualReset
@@ -236,15 +245,9 @@ export function TaskBackendProvider({ children }) {
                   : { scheduleSetupRequired: true },
               });
             }
-          } else if (location.pathname !== '/app/tasks/create') {
-            navigate('/app/tasks/create', {
-              replace: true,
-              state: resetEventMatchesRun && nextProgression.recentReset?.reason === 'manual-reset-and-restart'
-                ? { manualProgressionReset: true, resetCount: nextProgression.resetCount, recentReset: nextProgression.recentReset }
-                : resetEventMatchesRun
-                ? { automaticProgressionReset: true, resetCount: nextProgression.resetCount, recentReset: nextProgression.recentReset }
-                : { scheduleSetupRequired: true },
-            });
+          } else if (!hasSeenTutorial && !hasAttemptedGettingStartedThisSession(member?.id)) {
+            markGettingStartedAttempted(member?.id);
+            navigate('/app/getting-started', { replace: true });
           }
         }
       }

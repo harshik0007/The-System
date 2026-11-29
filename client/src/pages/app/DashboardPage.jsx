@@ -126,6 +126,7 @@ export default function DashboardPage() {
           <p className="app-eyebrow">YOUR DAILY PLAN</p>
           <h1>Today</h1>
           <p>Welcome back, {member?.username || 'member'}. One clear action is enough to keep your progress moving.</p>
+          <Link className="dashboard-hero__rules-link app-action-link" to="/app/getting-started?step=1"><AppIcon name="help" />Review how THE SYSTEM works</Link>
         </div>
         <section className="dashboard-hero__focus" aria-labelledby="dashboard-focus-heading">
           <div className="dashboard-hero__focus-label"><span><AppIcon name="activity" /> NEXT TASK</span><span className={nextTask ? 'is-ready' : scheduledTaskCount ? 'is-complete' : ''}><i />{nextTask ? 'READY' : scheduledTaskCount ? 'COMPLETE' : 'OPEN'}</span></div>

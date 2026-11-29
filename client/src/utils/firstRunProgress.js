@@ -1,4 +1,3 @@
-const INTRO_KEY = 'the-system:quick-start-intro-seen:v1';
 const PROGRESS_KEY = 'the-system:first-run-progress:v1';
 
 const EMPTY_PROGRESS = Object.freeze({
@@ -12,18 +11,6 @@ function readStorage(key) {
     return window.localStorage.getItem(key);
   } catch {
     return null;
-  }
-}
-
-export function hasSeenQuickStartIntro() {
-  return readStorage(INTRO_KEY) === 'true';
-}
-
-export function markQuickStartIntroSeen() {
-  try {
-    window.localStorage.setItem(INTRO_KEY, 'true');
-  } catch {
-    // The intro remains dismissible for this visit when storage is unavailable.
   }
 }
 

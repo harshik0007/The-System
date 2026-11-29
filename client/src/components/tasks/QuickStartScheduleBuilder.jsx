@@ -1,13 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AppIcon from '../app/AppIcon.jsx';
-import QuickStartIntro from '../app/QuickStartIntro.jsx';
 import { TermText } from '../app/Term.jsx';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { useFlashMessages } from '../../context/FlashMessageContext.jsx';
 import { createIdempotencyKey, taskApi } from '../../services/taskApi.js';
 import { getScheduleValidation } from '../../utils/taskScheduleBuilder.js';
-import { hasSeenQuickStartIntro, updateFirstRunProgress } from '../../utils/firstRunProgress.js';
+import { updateFirstRunProgress } from '../../utils/firstRunProgress.js';
 import '../../styles/quick-start.css';
 import '../../styles/first-run-help.css';
 
@@ -116,7 +115,6 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
   const saveLockRef = useRef(false);
   const idempotencyKeyRef = useRef(createIdempotencyKey());
   const [step, setStep] = useState(1);
-  const [introComplete, setIntroComplete] = useState(hasSeenQuickStartIntro);
   const [tasks, setTasks] = useState([]);
   const [selectedPack, setSelectedPack] = useState('');
   const [pasteText, setPasteText] = useState('');
@@ -268,10 +266,6 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
       setSaving(false);
     }
   };
-
-  if (!introComplete) return <main className={`quick-start-page${reducedMotion ? ' is-reduced-motion' : ''}`} aria-label="Quick Start setup">
-    <QuickStartIntro onDone={() => setIntroComplete(true)} />
-  </main>;
 
   return <main className={`quick-start-page${reducedMotion ? ' is-reduced-motion' : ''}`} aria-labelledby="quick-start-title">
     <header className="quick-start-page__header">

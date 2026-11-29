@@ -279,5 +279,9 @@ function AuthenticatedApplication() {
     const from = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to="/login" replace state={{ from }} />;
   }
+  const forceGettingStarted = import.meta.env.DEV && new URLSearchParams(location.search).get('tutorial') === '1';
+  if (forceGettingStarted && location.pathname !== '/app/getting-started') {
+    return <Navigate to="/app/getting-started?tutorial=1" replace />;
+  }
   return <Outlet />;
 }

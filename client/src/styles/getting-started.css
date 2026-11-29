@@ -21,7 +21,7 @@
 .getting-started__topline,
 .getting-started__bottomline { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 20px; }
 .getting-started__counter { margin: 0; color: var(--silver-indigo); font-size: 14px; font-weight: 700; letter-spacing: .12em; }
-.getting-started__skip { display: inline-flex; min-height: 44px; align-items: center; padding: 0 8px; color: var(--color-muted); font-size: 14px; font-weight: 600; text-decoration: none; }
+.getting-started__skip { display: inline-flex; min-height: 44px; align-items: center; padding: 0 8px; border: 0; background: transparent; color: var(--color-muted); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .getting-started__skip:hover { color: var(--silver-indigo-hover); text-decoration: underline; text-underline-offset: 4px; }
 
 .getting-started__content {
@@ -59,7 +59,7 @@
 .getting-started__invite .app-icon { width: 18px; height: 18px; }
 
 .getting-started--finish .getting-started__content { align-content: center; }
-.getting-started__start { display: inline-flex; width: min(360px, 100%); min-height: 54px; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; padding: 0 24px; border: 1px solid var(--silver-indigo); border-radius: 12px; background: var(--button-primary-bg); color: var(--button-primary-text); font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: var(--silver-shadow-card); transition: background var(--motion-fast), transform var(--motion-fast), box-shadow var(--motion-fast); }
+.getting-started__start { display: inline-flex; width: min(360px, 100%); min-height: 54px; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; padding: 0 24px; border: 1px solid var(--silver-indigo); border-radius: 12px; background: var(--button-primary-bg); color: var(--button-primary-text); font: inherit; font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: var(--silver-shadow-card); transition: background var(--motion-fast), transform var(--motion-fast), box-shadow var(--motion-fast); cursor: pointer; }
 .getting-started__start:hover { transform: translateY(-2px); background: var(--button-primary-hover); box-shadow: var(--silver-shadow-popover); }
 .getting-started__start .app-icon { width: 18px; height: 18px; }
 
@@ -121,6 +121,10 @@
   .getting-started__topline { gap: 6px; }
   .getting-started__skip { padding-inline: 4px; font-size: 13px; }
   .getting-started__dots button { width: 25px; flex-basis: 25px; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .getting-started__hint { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

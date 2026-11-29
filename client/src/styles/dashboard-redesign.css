@@ -48,6 +48,8 @@
 }
 .dashboard-page .dashboard-hero h1 span { color: var(--color-accent); }
 .dashboard-hero__intro > p:not(.app-eyebrow) { max-width: 49ch; margin: 17px 0 0; color: var(--color-muted); font-size: clamp(.88rem, 1.2vw, 1.02rem); line-height: 1.72; }
+.dashboard-hero__rules-link { min-height: 44px; margin-top: 10px; font-size: 14px; }
+.dashboard-hero__rules-link .app-icon { width: 17px; height: 17px; }
 .dashboard-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 17px; margin-top: 25px; }
 .dashboard-hero__button {
   display: inline-flex;
