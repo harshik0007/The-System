@@ -3,7 +3,7 @@ import '../../styles/terms.css';
 
 const definitions = {
   Forfeit: 'A small action you choose in advance to complete if you miss a Task.',
-  'Recovery Quest': 'The Forfeit linked to a missed Task, with 72 hours to complete it.',
+  'Missed Task Penalty': 'The Forfeit linked to a missed Task, with 72 hours to complete it.',
   'Grace Point': 'One of your lives. You start with 3 Grace Points.',
   'Discipline Point': 'A reward for consistency that can be exchanged for a Grace Point.',
   'Progression Run': 'Your current stretch of progress, from its start until a reset.',
@@ -13,7 +13,7 @@ const definitions = {
   Streak: 'Consecutive days with at least 5 scheduled Tasks completed.',
 };
 
-const termPattern = /\b(Recovery Quests?|Grace Points?|Discipline Points?|Progression Runs?|Forfeits?|Ranks?|Streaks?|IST|XP)\b/g;
+const termPattern = /\b(Missed Task Penalt(?:y|ies)|Grace Points?|Discipline Points?|Progression Runs?|Forfeits?|Ranks?|Streaks?|IST|XP)\b/g;
 
 export function TermText({ children }) {
   if (typeof children !== 'string') return children;
@@ -23,7 +23,7 @@ export function TermText({ children }) {
     const start = match.index;
     if (start > lastIndex) pieces.push(children.slice(lastIndex, start));
     const label = match[0];
-    const normalized = label.endsWith('s') && label !== 'IST' && label !== 'XP' ? label.slice(0, -1) : label;
+    const normalized = label === 'Missed Task Penalties' ? 'Missed Task Penalty' : label.endsWith('s') && label !== 'IST' && label !== 'XP' ? label.slice(0, -1) : label;
     pieces.push(<Term key={`${start}-${label}`} term={normalized}>{label}</Term>);
     lastIndex = start + label.length;
   }

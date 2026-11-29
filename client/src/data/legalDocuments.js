@@ -3,9 +3,9 @@ const draft = 'Draft — pending legal review';
 export const legalDocuments = {
   terms: { title: 'Terms & Conditions', updated: 'Draft for review', sections: [
     ['status', 'Document status', `${draft}. This is a product-planning draft, not final legally binding terms. No legal entity, governing law, jurisdiction, or effective date is stated here.`],
-    ['service', 'Service overview', 'THE SYSTEM is being designed around daily Tasks, user-selected Forfeits, Recovery Quests and progression. Features may remain unavailable until implemented.'],
+    ['service', 'Service overview', 'THE SYSTEM is being designed around daily Tasks, user-selected Forfeits, Missed Task Penalties and progression. Features may remain unavailable until implemented.'],
     ['tasks', 'Tasks and changes', 'The current product design schedules at least 7 Tasks per day in a repeating 1–7-day cycle. New Tasks are free and take effect on the next IST date. Up to 3 existing Task edits, reschedules or deletions are allowed per Monday–Sunday IST week. This draft requires legal review.'],
-    ['recovery', 'Recovery and Grace Points', 'Each Task has its own user-selected Forfeit. Missing a Task activates its associated Recovery Quest with a 3-day Recovery Window. Grace Points start at 3. Exhausting them causes a Progression Reset that preserves the account.'],
+    ['recovery', 'Missed Task Penalties and Grace Points', 'Each Task has its own user-selected Forfeit. Missing a Task activates its associated Missed Task Penalty, which must be completed within 72 hours. Grace Points start at 3. Exhausting them causes a Progression Reset that preserves the account.'],
     ['progression', 'XP and Ranks', 'Tasks award base XP, with additional XP based on overall Task completion and bonuses at 25%, 50%, 75% and 100%. Exact task XP formulas are not specified. Rank progression starts at Rank 07 Origin and advances through Ember, Surge, Vector, Apex and Zenith to Rank 01 Continuum. Recurring Discipline Point rewards and daily Rank XP percentages are specified in the product rules; one-time Rank-entry XP remains pending configuration.'],
     ['review', 'Items for review', 'Operator identity, jurisdiction, dispute processes, user eligibility, service availability, changes, liability, termination and other binding terms require approved content and professional review. No subscription, payment, refund or cancellation terms are included because these features are not established.'],
   ] },
@@ -25,7 +25,7 @@ export const legalDocuments = {
   ] },
   'acceptable-use': { title: 'Acceptable Use Policy', updated: 'Draft for review', sections: [
     ['status', 'Document status', `${draft}. This is proposed guidance, not a finalized enforcement policy.`],
-    ['conduct', 'Safe, respectful Forfeits', 'Choose Forfeits that are safe, reasonable and respectful of other people. An action must be chosen by the Member for its Task; unrelated generic Recovery Quests are not generated.'],
+    ['conduct', 'Safe, respectful Forfeits', 'Choose Forfeits that are safe, reasonable and respectful of other people. An action must be chosen by the Member for its Task; unrelated generic Missed Task Penalties are not generated.'],
     ['evidence', 'Evidence integrity', 'Submit evidence relevant to the Task and do not knowingly manipulate submissions or attempt duplicate XP awards. Exact review and dispute processes remain unresolved.'],
     ['enforcement', 'Enforcement', 'Operational review and enforcement procedures require product and legal approval. Exhausting Grace Points causes a Progression Reset that preserves the account.'],
   ] },
@@ -65,6 +65,6 @@ export const legalDocuments = {
     ['status', 'Document status', `${draft}. No grievance officer, address, email or response timeline is designated. Do not infer a legal contact from this draft.`],
     ['contact', 'Grievance inquiries', 'A contact form is available as a frontend-only preview and does not send or deliver messages. A real grievance channel and responsible contact must be established before the product relies on this page.'],
     ['review', 'Review process', 'Receipt confirmation, evidence requirements, response times, escalation and outcomes have not been defined.'],
-    ['issues', 'Potential inquiry topics', 'A future channel may address privacy requests, account issues, Task or Recovery Quest disputes, accessibility or safety concerns, subject to an approved process.'],
+    ['issues', 'Potential inquiry topics', 'A future channel may address privacy requests, account issues, Task or Missed Task Penalty disputes, accessibility or safety concerns, subject to an approved process.'],
   ] },
 };

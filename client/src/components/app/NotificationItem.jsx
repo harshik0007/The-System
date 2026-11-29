@@ -20,6 +20,10 @@ const notificationIconFor = (notification) => {
   return categoryIcons[notification.category] || 'bell';
 };
 
+const displayNotificationText = (value) => typeof value === 'string'
+  ? value.replace(/\bRecovery Quests\b/g, 'Missed Task Penalties').replace(/\bRecovery Quest\b/g, 'Missed Task Penalty').replace(/\bRecovery Windows\b/g, '72-hour deadlines').replace(/\bRecovery Window\b/g, '72-hour deadline')
+  : value;
+
 export default function NotificationItem({ notification, compact = false, onMarkRead, onDelete, onNavigate }) {
   const { notifySuccess, notifyError } = useFlashMessages();
   const [markingRead, setMarkingRead] = useState(false);
@@ -31,6 +35,8 @@ export default function NotificationItem({ notification, compact = false, onMark
       : 'standard';
   const destination = resolveNotificationDestination(notification) || '/app/notifications';
   const displayedAt = notification.occurredAt || notification.createdAt;
+  const title = displayNotificationText(notification.title);
+  const description = displayNotificationText(notification.description);
   const markReadSafely = async (quiet = false) => {
     if (notification.isRead || !onMarkRead || markingRead || deleting) return;
     setMarkingRead(true);
@@ -66,10 +72,10 @@ export default function NotificationItem({ notification, compact = false, onMark
         <span className="notification-item__icon"><AppIcon name={notificationIconFor(notification)} /></span>
         <span className="notification-item__copy">
           <span className="notification-item__title-row">
-            <strong>{notification.title}</strong>
+            <strong>{title}</strong>
             {!notification.isRead && <span className="notification-item__new"><i aria-hidden="true" />Unread</span>}
           </span>
-          <span className="notification-item__description">{notification.description}</span>
+          <span className="notification-item__description">{description}</span>
           <time className="notification-item__time" dateTime={displayedAt}>{formatNotificationDateTime(displayedAt)}</time>
         </span>
       </Link>
@@ -77,7 +83,7 @@ export default function NotificationItem({ notification, compact = false, onMark
         {!compact && !notification.isRead && <button className="notification-item__mark-read" type="button" disabled={markingRead || deleting} onClick={() => void markReadSafely()}>
           {markingRead ? 'Updating…' : 'Mark as read'}
         </button>}
-        {onDelete && <button className="notification-item__delete" type="button" aria-label={`Delete notification: ${notification.title}`} title="Delete notification" disabled={deleting || markingRead} onClick={() => void deleteSafely()}>
+        {onDelete && <button className="notification-item__delete" type="button" aria-label={`Delete notification: ${title}`} title="Delete notification" disabled={deleting || markingRead} onClick={() => void deleteSafely()}>
           <AppIcon name="trash" />{compact ? null : deleting ? 'Deleting…' : 'Delete'}
         </button>}
       </div>}

@@ -167,7 +167,7 @@ async function loadTaskAndQuestCounts(users, runs, session) {
     const key = runKey(group._id.userId, group._id.runId);
     if (!validPairs.has(key)) continue;
     const values = totals.get(key) || { completedOriginalTaskCount: 0, totalRecoveryQuestCount: 0 };
-    values.totalRecoveryQuestCount = validCount(group.count, 'Recovery Quest count');
+    values.totalRecoveryQuestCount = validCount(group.count, 'Missed Task Penalty count');
     totals.set(key, values);
   }
   return totals;
@@ -305,7 +305,7 @@ export async function getLeaderboard({ requesterId, now = new Date() }) {
         highestRankAchieved: user.highestRankAchieved,
         personalBestRecords: serializeBestRecords(user.personalBestRecords),
         completedOriginalTaskCount: validCount(aggregate.completedOriginalTaskCount, 'completed Task count'),
-        totalRecoveryQuestCount: validCount(aggregate.totalRecoveryQuestCount, 'Recovery Quest count'),
+        totalRecoveryQuestCount: validCount(aggregate.totalRecoveryQuestCount, 'Missed Task Penalty count'),
         isCurrentMember: String(user._id) === String(requesterId),
         _userId: user._id,
         _runId: run._id,

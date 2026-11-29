@@ -17,7 +17,7 @@ export default function GracePointSummary({ recoveryState, compact = false, serv
         <span className={recoveryState.gracePoints > 0 ? 'is-available' : ''} />
         <strong>{recoveryState.gracePoints} POINT{recoveryState.gracePoints === 1 ? '' : 'S'}</strong>
       </div>
-      <p className="grace-charge-summary__explanation">Grace Points protect progression. Individual quest expiry costs one point; exceeding five active quests costs one point and clears the active group.</p>
+      <p className="grace-charge-summary__explanation">Grace Points protect progression. An expired Missed Task Penalty costs one point; starting a sixth active penalty costs one point and clears all active penalties.</p>
       {compact && <div className="dashboard-grace-panel__links"><Link to="/rules#grace-points" className="dashboard-text-link">Grace Point rules <span aria-hidden="true">↗</span></Link><Link to="/rules#emergency-pause" className="dashboard-text-link">Emergency Pause <span aria-hidden="true">↗</span></Link></div>}
       {recoveryState.gracePoints === 0 && <p className="grace-charge-summary__warning" role="alert"><strong>Progression Reset warning.</strong> Reaching zero starts a fresh progression run while preserving the Member identity and lifetime records.</p>}
       {!compact && <div className="grace-charge-summary__events" aria-live="polite">

@@ -155,7 +155,7 @@ function ReadOnly({ label, value, note }) {
 
 const notificationDescriptions = {
   tasks: 'Schedule changes, completed Tasks and finalized missed Task records.',
-  'recovery-quests': 'Recovery Quest activation, completion, expiry and threshold events.',
+  'recovery-quests': 'Missed Task Penalty activation, completion, expiry and threshold events.',
   discipline: 'Finalized Discipline days and credited recurring Discipline Point rewards.',
   'rank-xp': 'Level changes, Rank transitions and actual Rank-entry reward credits.',
   'emergency-pause': 'Emergency Pause activation and early or automatic resumption.',

@@ -245,7 +245,7 @@ test('read-only critical interactions: leaderboard, reports, profile, task dialo
   });
 
   await check(results.checks, 'recoveryQuestAndGraceWalletReadOnly', async () => {
-    await openRoute(page, '/app/recovery-quests', 'Recovery Quests');
+    await openRoute(page, '/app/recovery-quests', 'Missed Task Penalties');
     const cards = await page.locator('.recovery-quest-card').count();
     const activeCount = await page.locator('.recovery-quest-card[data-status="active"]').count();
     const graceSummary = await page.locator('.grace-point-summary, [aria-label*="Grace Point"]').count();

@@ -50,11 +50,11 @@ export default function TaskCard({ task, onSubmit, onMarkMissed, onMarkCompleted
               <div className="task-accountability-action__heading"><AppIcon name="shield" /><span>FORFEIT</span></div>
               <p>{task.accountabilityAction}</p>
               {task.accountabilityActionDescription && <p className="task-accountability-action__description">{task.accountabilityActionDescription}</p>}
-              {!backendMode && task.status === 'missed' && <div className="task-card__recovery-note"><p>This task’s own Forfeit is shown as the Recovery Quest in this preview. The ordinary missed task does not carry forward.</p><Link to="/app/recovery-quests">View Recovery Quests <span aria-hidden="true">↗</span></Link></div>}
+              {!backendMode && task.status === 'missed' && <div className="task-card__recovery-note"><p>This task’s own Forfeit is shown as the Missed Task Penalty in this preview. The ordinary missed task does not carry forward.</p><Link to="/app/recovery-quests">View Missed Task Penalties <span aria-hidden="true">↗</span></Link></div>}
             </div>
             {!backendMode && task.status === 'submitted' && <div className="task-card__preview-review"><p>Preview only: no proof is checked or verified.</p><button type="button" disabled={paused} onClick={() => onMarkCompleted(task.id)}>Set Completed for preview</button></div>}
             {!backendMode && isScheduled && <button className="task-card__miss-preview" type="button" disabled={paused} onClick={() => onMarkMissed(task.id)}>Mark missed in this preview</button>}
-            {paused && <p className="task-card__pause-note" role="status">Emergency Pause is active. Task actions and Recovery Quest generation are suspended.</p>}
+            {paused && <p className="task-card__pause-note" role="status">Emergency Pause is active. Task actions and Missed Task Penalty generation are suspended.</p>}
           </div>
         )}
       </article>

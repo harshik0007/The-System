@@ -3,7 +3,7 @@ const { expect, test } = require('@playwright/test');
 const categoryIds = ['tasks', 'recovery-quests', 'discipline', 'rank-xp', 'emergency-pause', 'monthly-retention'];
 const notices = [
   ['tasks', 'task.completed', 'Task completed', 'A scheduled Task was completed.', '/app/tasks'],
-  ['recovery-quests', 'recovery-quest.activated', 'Recovery Quest activated', 'A Recovery Quest is active.', '/app/recovery-quests'],
+  ['recovery-quests', 'recovery-quest.activated', 'Missed Task Penalty activated', 'A Missed Task Penalty is active.', '/app/recovery-quests'],
   ['discipline', 'discipline.qualified', 'Discipline day qualified', 'Your day met the Discipline requirement.', '/app/discipline'],
   ['rank-xp', 'rank.promoted', 'Rank promotion recorded', 'Your current Rank changed with your Level.', '/app/dashboard'],
   ['emergency-pause', 'emergency-pause.activated', 'Emergency Pause activated', 'Your selected pause is active.', '/app/discipline'],
@@ -45,7 +45,7 @@ async function installNotificationApi(page) {
     }
     if (path === '/notifications/categories' && request.method() === 'GET') {
       return json({ categories: [
-        { id: 'tasks', label: 'Tasks' }, { id: 'recovery-quests', label: 'Recovery Quests' },
+        { id: 'tasks', label: 'Tasks' }, { id: 'recovery-quests', label: 'Missed Task Penalties' },
         { id: 'discipline', label: 'Discipline' }, { id: 'rank-xp', label: 'Rank & XP' },
         { id: 'emergency-pause', label: 'Emergency Pause' }, { id: 'monthly-retention', label: 'Monthly Analysis' },
       ] });
@@ -91,8 +91,8 @@ test('persistent notification inbox filters, preferences and read actions work r
   await page.screenshot({ path: testInfo.outputPath('notifications-responsive.png'), fullPage: true });
 
   const categoryFilters = page.getByRole('group', { name: 'Filter by category' });
-  await categoryFilters.getByRole('button', { name: 'Recovery Quests' }).click();
-  await expect(page.getByText('Recovery Quest activated', { exact: true })).toBeVisible();
+  await categoryFilters.getByRole('button', { name: 'Missed Task Penalties' }).click();
+  await expect(page.getByText('Missed Task Penalty activated', { exact: true })).toBeVisible();
   await expect(page.getByText('Task completed', { exact: true })).toHaveCount(0);
   await categoryFilters.getByRole('button', { name: 'All categories' }).click();
   await page.getByRole('group', { name: 'Filter by read state' }).getByRole('button', { name: 'Read', exact: true }).click();
@@ -115,8 +115,8 @@ test('persistent notification inbox filters, preferences and read actions work r
   await page.getByRole('group', { name: 'Filter by read state' }).getByRole('button', { name: 'Unread', exact: true }).click();
   await expect(page.getByRole('heading', { name: "You're All Caught Up" })).toBeVisible();
   await page.getByRole('group', { name: 'Filter by read state' }).getByRole('button', { name: 'Read', exact: true }).click();
-  await expect(page.getByText('Recovery Quest activated', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: /Recovery Quest activated/ }).click();
+  await expect(page.getByText('Missed Task Penalty activated', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: /Missed Task Penalty activated/ }).click();
   await expect(page).toHaveURL(/\/app\/recovery-quests$/);
 
   const layout = await page.evaluate(() => ({

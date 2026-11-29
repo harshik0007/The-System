@@ -3,7 +3,7 @@ export const applicationNavigation = [
     title: 'Overview',
     items: [
       { id: 'dashboard', label: 'Dashboard', path: '/app/dashboard', icon: 'dashboard', description: 'Your current progress at a glance.' },
-      { id: 'notifications', label: 'Notifications', path: '/app/notifications', icon: 'bell', description: 'Review system updates about Tasks, Recovery Quests and progress.' },
+      { id: 'notifications', label: 'Notifications', path: '/app/notifications', icon: 'bell', description: 'Review system updates about Tasks, Missed Task Penalties and progress.' },
     ],
   },
   {
@@ -11,8 +11,8 @@ export const applicationNavigation = [
     items: [
       { id: 'tasks', label: 'Tasks', path: '/app/tasks', icon: 'tasks', description: 'View your daily schedule, completion progress and Forfeits.' },
       { id: 'discipline', label: 'Discipline', path: '/app/discipline', icon: 'activity', description: 'Track qualifying days, Rank rewards and your activity history.' },
-      { id: 'recovery-quests', label: 'Recovery Quests', path: '/app/recovery-quests', icon: 'recovery', description: 'Manage the Forfeits activated by missed Tasks.' },
-      { id: 'monthly-analysis', label: 'Monthly Analysis', path: '/app/monthly-analysis', icon: 'analysis', description: 'Review monthly Task, Discipline, Recovery Quest and Rank history.' },
+      { id: 'recovery-quests', label: 'Missed Task Penalties', path: '/app/recovery-quests', icon: 'recovery', description: 'Manage the Forfeits activated by missed Tasks.' },
+      { id: 'monthly-analysis', label: 'Monthly Analysis', path: '/app/monthly-analysis', icon: 'analysis', description: 'Review monthly Task, Discipline, Missed Task Penalty and Rank history.' },
     ],
   },
   {

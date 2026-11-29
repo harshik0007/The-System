@@ -356,7 +356,7 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
       <div className="quick-start-facts">
         <p><span className="quick-start-facts__icon" aria-hidden="true"><AppIcon name="activity" /></span><span className="quick-start-facts__text"><TermText>Do at least 5 a day to build your Streak.</TermText></span></p>
         <p><span className="quick-start-facts__icon" aria-hidden="true"><AppIcon name="shield" /></span><span className="quick-start-facts__text"><TermText>You start with 3 lives (Grace Points).</TermText></span></p>
-        <p><span className="quick-start-facts__icon" aria-hidden="true"><AppIcon name="clock" /></span><span className="quick-start-facts__text"><TermText>A missed Task gives you 72 hours to complete its Recovery Quest.</TermText></span></p>
+        <p><span className="quick-start-facts__icon" aria-hidden="true"><AppIcon name="clock" /></span><span className="quick-start-facts__text"><TermText>If you miss a Task, you have 72 hours to complete its Missed Task Penalty.</TermText></span></p>
       </div>
       <label className="quick-start-acknowledgement"><input type="checkbox" checked={rulesAcknowledged} onChange={(event) => setRulesAcknowledged(event.target.checked)} /><span>I understand the rules.</span><Link to="/rules#the-60-second-version" target="_blank" rel="noreferrer">Read the full rules</Link></label>
       <div className="quick-start-actions quick-start-actions--split">

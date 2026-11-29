@@ -24,7 +24,7 @@ const headings = {
   '/ranks': 'Seven Ranks', '/rules': 'Know the commitments', '/faq': 'Frequently asked questions',
   '/getting-started': 'Make your first commitment count', '/contact': 'How can we help',
   '/app': 'Today', '/app/dashboard': 'Today', '/app/tasks': 'Daily Tasks',
-  '/app/recovery-quests': 'Recovery Quests', '/app/discipline': 'Discipline',
+  '/app/recovery-quests': 'Missed Task Penalties', '/app/discipline': 'Discipline',
   '/app/leaderboard': 'Community Leaderboard', '/app/settings': 'Settings',
   '/app/monthly-analysis': 'Monthly Analysis', '/app/notifications': 'Notifications',
 };

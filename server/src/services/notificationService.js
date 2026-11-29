@@ -5,7 +5,7 @@ import { NotFoundError, ValidationError } from '../utils/httpErrors.js';
 
 export const NOTIFICATION_CATEGORIES = Object.freeze([
   { id: 'tasks', label: 'Tasks' },
-  { id: 'recovery-quests', label: 'Recovery Quests' },
+  { id: 'recovery-quests', label: 'Missed Task Penalties' },
   { id: 'discipline', label: 'Discipline' },
   { id: 'rank-xp', label: 'Rank & XP' },
   { id: 'emergency-pause', label: 'Emergency Pause' },

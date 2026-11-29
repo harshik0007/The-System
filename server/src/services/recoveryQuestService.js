@@ -175,8 +175,8 @@ async function expireQuestWithinSession({ userId, run, quest, occurredAt, sessio
   await updated.save({ session });
   await createNotificationWithinSession({
     userId, progressionRunId: run._id, category: 'recovery-quests', eventType: 'recovery-quest-expired',
-    title: 'Recovery Quest expired',
-    description: `“${updated.sourceSnapshot.taskTitle}” reached the end of its Recovery Window. A Grace Point was processed under the existing rules.`,
+    title: 'Missed Task Penalty expired',
+    description: `“${updated.sourceSnapshot.taskTitle}” reached its 72-hour deadline. A Grace Point was deducted.`,
     targetRoute: '/app/recovery-quests', idempotencyKey: `recovery-quest-expired:${updated._id}`,
     occurredAt: expiredAt, session,
   });
@@ -208,8 +208,8 @@ async function thresholdClearWithinSession({ userId, run, triggerQuest, occurred
   }, { session });
   await createNotificationWithinSession({
     userId, progressionRunId: run._id, category: 'recovery-quests', eventType: 'recovery-quest-threshold-cleared',
-    title: 'Recovery Quest threshold reached',
-    description: 'The active Recovery Quests were cleared at the six-Quest threshold, with the existing Grace Point rule applied.',
+    title: 'Penalty limit reached',
+    description: 'All active penalties were cleared at the limit, and one Grace Point was deducted.',
     targetRoute: '/app/recovery-quests', idempotencyKey: `recovery-quest-threshold:${result.transaction._id}`,
     occurredAt, session,
   });
@@ -267,8 +267,8 @@ async function processMissedOccurrencesWithinSession({ userId, run, schedule, da
     generated += 1;
     await createNotificationWithinSession({
       userId, progressionRunId: run._id, category: 'recovery-quests', eventType: 'recovery-quest-activated',
-      title: 'Recovery Quest activated',
-      description: `A Recovery Quest was activated from the missed Task “${quest.sourceSnapshot.taskTitle}”.`,
+      title: 'Missed Task Penalty activated',
+      description: `A Missed Task Penalty was activated from the missed Task “${quest.sourceSnapshot.taskTitle}”.`,
       targetRoute: '/app/recovery-quests', idempotencyKey: `recovery-quest-activated:${quest._id}`,
       occurredAt: activatedAt, session,
     });
@@ -403,17 +403,17 @@ export async function listCurrentRecoveryQuests(userId, { now = new Date() } = {
 }
 
 export async function completeCurrentRecoveryQuest({ userId, questId, now = new Date() }) {
-  if (!mongoose.isValidObjectId(questId)) throw new NotFoundError('The Recovery Quest was not found.');
+  if (!mongoose.isValidObjectId(questId)) throw new NotFoundError('The Missed Task Penalty was not found.');
   return withMongoTransaction(async (session) => {
     const user = await User.findById(userId).session(session);
     const run = await ProgressionRun.findOne({ userId, status: 'active' }).sort({ runNumber: -1 }).session(session);
     if (!user || !run || String(user.currentProgressionRunId || '') !== String(run._id)) throw new NotFoundError('An active progression run was not found.');
     const pause = await reconcileEmergencyPauseWithinSession({ userId, run, now: new Date(now), session });
-    if (pause.active) throw new ConflictError('EMERGENCY_PAUSE_ACTIVE', 'Recovery Quests are frozen during Emergency Pause.');
+    if (pause.active) throw new ConflictError('EMERGENCY_PAUSE_ACTIVE', 'Missed Task Penalties are frozen during Emergency Pause.');
     const quest = await RecoveryQuest.findOne({ _id: questId, userId, progressionRunId: run._id }).session(session);
-    if (!quest) throw new NotFoundError('The Recovery Quest was not found.');
-    if (quest.status !== 'active') throw new ConflictError('RECOVERY_QUEST_NOT_ACTIVE', 'Only an active Recovery Quest can be completed.');
-    if (quest.expiresAt.getTime() <= new Date(now).getTime()) throw new ConflictError('RECOVERY_QUEST_EXPIRED', 'This Recovery Quest has expired and cannot be completed.');
+    if (!quest) throw new NotFoundError('The Missed Task Penalty was not found.');
+    if (quest.status !== 'active') throw new ConflictError('RECOVERY_QUEST_NOT_ACTIVE', 'Only an active Missed Task Penalty can be completed.');
+    if (quest.expiresAt.getTime() <= new Date(now).getTime()) throw new ConflictError('RECOVERY_QUEST_EXPIRED', 'This Missed Task Penalty has expired and cannot be completed.');
     quest.status = 'completed';
     quest.completedAt = now;
     quest.remainingDurationMs = null;
@@ -421,8 +421,8 @@ export async function completeCurrentRecoveryQuest({ userId, questId, now = new 
     await quest.save({ session });
     await createNotificationWithinSession({
       userId, progressionRunId: run._id, category: 'recovery-quests', eventType: 'recovery-quest-completed',
-      title: 'Recovery Quest completed',
-      description: `The Recovery Quest from “${quest.sourceSnapshot.taskTitle}” was completed.`,
+      title: 'Missed Task Penalty completed',
+      description: `The Missed Task Penalty from “${quest.sourceSnapshot.taskTitle}” was completed.`,
       targetRoute: '/app/recovery-quests', idempotencyKey: `recovery-quest-completed:${quest._id}`,
       occurredAt: now, session,
     });

@@ -251,9 +251,9 @@ export function TaskBackendProvider({ children }) {
           }
         }
       }
-      if (baseFailure) setRecoveryError(baseFailure.reason?.message || 'Recovery Quest data could not be loaded.');
+      if (baseFailure) setRecoveryError(baseFailure.reason?.message || 'Missed Task Penalty data could not be loaded.');
     } catch (requestError) {
-      if (requestError?.name !== 'AbortError' && requestId === recoveryRequestIdRef.current) setRecoveryError(requestError?.message || 'Recovery Quest data could not be loaded.');
+      if (requestError?.name !== 'AbortError' && requestId === recoveryRequestIdRef.current) setRecoveryError(requestError?.message || 'Missed Task Penalty data could not be loaded.');
     } finally {
       if (requestId === recoveryRequestIdRef.current) {
         setRecoveryLoading(false);

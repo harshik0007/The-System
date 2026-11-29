@@ -85,7 +85,7 @@ export function generateRecoveryQuest(state, task, { occurrenceKey, activationDa
     kind: 'generated',
     date: quest.activationDate,
     questId: quest.id,
-    title: 'Recovery Quest activated',
+    title: 'Missed Task Penalty activated',
     detail: `Created from the missed task “${quest.originalTaskName}”.`,
   }) };
 
@@ -98,8 +98,8 @@ export function generateRecoveryQuest(state, task, { occurrenceKey, activationDa
     progressionRunId: quest.progressionRunId,
     kind: 'threshold',
     date: quest.activationDate,
-    title: 'Recovery Quest Limit Exceeded — -1 Grace Point',
-    detail: 'The number of active Recovery Quests exceeded 5. One Grace Point was deducted, and all active Recovery Quests were cleared.',
+    title: 'Missed Task Penalty Limit Exceeded — -1 Grace Point',
+    detail: 'The number of active Missed Task Penalties exceeded 5. One Grace Point was deducted, and all active Missed Task Penalties were cleared.',
   });
   nextState.quests = nextState.quests.map((item) => item.status === RECOVERY_STATUS.ACTIVE
     ? { ...item, status: RECOVERY_STATUS.THRESHOLD_CLEARED, clearedDate: quest.activationDate, thresholdEventId: eventId }
@@ -116,7 +116,7 @@ export function completeRecoveryQuest(state, questId, completionDate = new Date(
     kind: 'completed',
     date: completionDate,
     questId,
-    title: 'Recovery Quest completed',
+    title: 'Missed Task Penalty completed',
     detail: `Completed the Forfeit linked to “${quest.originalTaskName}”. No XP was awarded.`,
   };
   return {
@@ -138,8 +138,8 @@ export function expireRecoveryQuest(state, questId, expiryDate = new Date().toIS
     kind: 'expiry',
     date: expiryDate,
     questId,
-    title: 'Recovery Quest expired — -1 Grace Point',
-    detail: `“${quest.accountabilityActionTitle}” expired after its Recovery Window.`,
+    title: 'Missed Task Penalty expired — -1 Grace Point',
+    detail: `“${quest.accountabilityActionTitle}” expired after the 72-hour deadline.`,
   });
   nextState.quests = nextState.quests.map((item) => item.id === questId
       ? { ...item, status: RECOVERY_STATUS.EXPIRED, expiryDate, gracePointEventId: eventId, remainingDays: 0 }

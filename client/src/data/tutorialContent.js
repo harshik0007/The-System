@@ -75,7 +75,7 @@ export const tutorialContent = [
     layout: 'rules',
     title: 'Punishments: the rules',
     body: 'You pick a punishment for every Task. Miss the Task and you must do it.',
-    note: 'Shown in the app as “Recovery Quest”.',
+    note: 'Shown in the app as “Missed Task Penalty”.',
     rows: [
       ['Time', `${RECOVERY_WINDOW_DAYS * 24} hours to finish it.`],
       ['While waiting', 'You slowly lose XP every day.'],

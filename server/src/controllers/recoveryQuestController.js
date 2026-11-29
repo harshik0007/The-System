@@ -10,7 +10,7 @@ import { ValidationError, NotFoundError } from '../utils/httpErrors.js';
 
 function questIdFrom(request) {
   const { questId } = request.params;
-  if (!mongoose.isValidObjectId(questId)) throw new NotFoundError('The Recovery Quest was not found.');
+  if (!mongoose.isValidObjectId(questId)) throw new NotFoundError('The Missed Task Penalty was not found.');
   return questId;
 }
 
@@ -38,7 +38,7 @@ export async function getQuest(request, response) {
   const questId = questIdFrom(request);
   const result = await listCurrentRecoveryQuests(request.user.id);
   const quest = result.quests.find((item) => item.id === questId);
-  if (!quest) throw new NotFoundError('The Recovery Quest was not found.');
+  if (!quest) throw new NotFoundError('The Missed Task Penalty was not found.');
   response.json({ quest });
 }
 
