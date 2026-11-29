@@ -54,16 +54,12 @@
 .grace-charge-event small, .grace-charge-event time { color: #8499ad; font-size: max(12px, .68rem); }
 .grace-charge-summary__empty { font-size: max(12px, .72rem); }
 .dashboard-side-stack { grid-template-rows: auto auto; }
-.dashboard-recovery-nearest, .dashboard-recovery-limit { margin: 8px 0 0; color: #7d97ad; font-size: max(12px, .53rem); line-height: 1.4; }
+.dashboard-recovery-nearest { margin: 8px 0 0; color: #7d97ad; font-size: max(12px, .53rem); line-height: 1.4; }
 .dashboard-recovery-nearest strong { color: #84c5d6; font-weight: 550; }
-.dashboard-recovery-limit { color: #d6aa77; }
 .dashboard-quest-list__empty { padding: 14px 0; border-top: 1px solid rgb(139 181 225 / 8%); color: #7d91a5; font-size: max(12px, .59rem); }
 .dashboard-grace-panel__links { display: flex; flex-wrap: wrap; gap: 0 17px; }
-.recovery-threshold-note, .recovery-feedback { display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 11px 13px; border: 1px solid rgb(109 185 207 / 19%); border-radius: 6px; background: rgb(17 42 55 / 48%); color: #a5cbd4; font-size: max(12px, .63rem); line-height: 1.5; }
-.recovery-threshold-note > .app-icon, .recovery-feedback > .app-icon { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; color: #75c6d7; }
-.recovery-threshold-note strong { color: #d0edf1; }
-.recovery-threshold-note.is-at-limit { border-color: rgb(225 155 92 / 30%); background: rgb(65 43 28 / 34%); color: #d4b18b; }
-.recovery-threshold-note.is-at-limit .app-icon, .recovery-threshold-note.is-at-limit strong { color: #edbd82; }
+.recovery-feedback { display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 11px 13px; border: 1px solid rgb(109 185 207 / 19%); border-radius: 6px; background: rgb(17 42 55 / 48%); color: #a5cbd4; font-size: max(12px, .63rem); line-height: 1.5; }
+.recovery-feedback > .app-icon { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; color: #75c6d7; }
 .recovery-feedback { position: relative; align-items: center; border-color: rgb(89 192 167 / 23%); background: rgb(16 49 44 / 44%); color: #a7d5c6; }
 .recovery-feedback > button { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; margin: -4px -5px -4px auto; border: 0; border-radius: 4px; background: transparent; color: #a7d5c6; cursor: pointer; }
 .recovery-feedback > button .app-icon { width: 15px; height: 15px; }

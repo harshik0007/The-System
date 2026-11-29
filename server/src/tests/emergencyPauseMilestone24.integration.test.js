@@ -238,7 +238,7 @@ test('M24 Emergency Pause is transactional across API activation, Quest freeze, 
     const pausedDaily = await RecoveryQuestDailyReset.findOne({ userId: fixture.userId, date: '2026-11-20' });
     assert.equal(pausedDaily.status, 'skipped-emergency-pause');
     assert.equal(pausedDaily.protectedTaskDate, true);
-    assert.equal(await RecoveryQuest.countDocuments({ userId: fixture.userId, progressionRunId: fixture.run._id, status: 'active' }), 5, 'Protected missed Tasks cannot generate a sixth Quest or trigger threshold clearing.');
+    assert.equal(await RecoveryQuest.countDocuments({ userId: fixture.userId, progressionRunId: fixture.run._id, status: 'active' }), 5, 'Protected missed Tasks do not generate penalties while Emergency Pause is active.');
     assert.equal((await ProgressionRun.findById(fixture.run._id)).gracePoints, 3);
     assert.equal(await XpTransaction.countDocuments({ userId: fixture.userId }), 0);
     const cycleDuringPause = (await getDisciplineSummary(fixture.userId, { now: new Date(pausedResetAt.getTime() + 15 * 60_000) })).activeRewardCycle;

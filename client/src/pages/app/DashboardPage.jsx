@@ -42,10 +42,10 @@ export default function DashboardPage() {
     gracePoints: serverRun?.gracePoints ?? serverGracePoints?.balance ?? null,
     gracePointEvents: (gracePointTransactions || []).map((event) => ({
       id: event.id,
-      kind: event.type === 'sixth-quest-threshold' ? 'threshold' : event.type === 'dp-redemption' ? 'redemption' : 'expiry',
+      kind: event.type === 'sixth-quest-threshold' ? 'historical-threshold' : event.type === 'dp-redemption' ? 'redemption' : 'expiry',
       date: event.occurredAt,
-      title: event.type === 'sixth-quest-threshold' ? 'Sixth active Missed Task Penalty' : event.type === 'dp-redemption' ? 'Discipline Point redemption' : 'Missed Task Penalty expired',
-      detail: event.type === 'sixth-quest-threshold' ? 'One Grace Point was deducted and the active penalty group was cleared.' : event.type === 'dp-redemption' ? 'One Grace Point was added through redemption.' : 'One Grace Point was deducted when a penalty expired.',
+      title: event.type === 'sixth-quest-threshold' ? 'Earlier Grace Point deduction' : event.type === 'dp-redemption' ? 'Discipline Point redemption' : 'Missed Task Penalty expired',
+      detail: event.type === 'sixth-quest-threshold' ? 'Saved under an earlier rule and kept for your history.' : event.type === 'dp-redemption' ? 'One Grace Point was added through redemption.' : 'One Grace Point was deducted when a penalty expired.',
       appliedAmount: Math.abs(event.delta),
     })),
   } : null;
@@ -203,7 +203,6 @@ export default function DashboardPage() {
           <div className="dashboard-side-stack dashboard-side-stack--support">
           <section className="app-panel dashboard-recovery-panel dashboard-reveal" aria-labelledby="dashboard-recovery-heading">
             <div className="app-panel__heading"><div><p className="app-eyebrow">MISSED TASK PENALTIES</p><h2 id="dashboard-recovery-heading">Missed Task Penalties</h2></div><span className="dashboard-panel-count">{activeRecoveryCount} active</span></div>
-            {activeRecoveryCount >= 4 && <p className="dashboard-recovery-limit">{activeRecoveryCount}/5 active · {activeRecoveryCount === 5 ? 'next penalty reaches the limit' : 'approaching the active limit'}</p>}
             {nearestRecoveryMs !== null && <p className="dashboard-recovery-nearest">Nearest penalty deadline: <strong>{remainingLabel(nearestRecoveryMs)}</strong></p>}
             <ul className="dashboard-quest-list">
               {activeRecoveryQuests.slice(0, 2).map((quest) => (

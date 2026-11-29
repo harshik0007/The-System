@@ -2185,14 +2185,13 @@
 :root:has(.app-layout[data-app-design='silver']) .app-layout .recovery-rule-card p:last-child { color: #596579; font-size: .78rem; line-height: 1.55; }
 :root:has(.app-layout[data-app-design='silver']) .app-layout .recovery-disclosure { color: #596579; font-size: max(12px, .74rem); }
 :root:has(.app-layout[data-app-design='silver']) .app-layout .recovery-disclosure .app-icon { color: var(--silver-info); }
-:root:has(.app-layout[data-app-design='silver']) .app-layout .recovery-pause-banner,
-:root:has(.app-layout[data-app-design='silver']) .app-layout .recovery-threshold-note {
+:root:has(.app-layout[data-app-design='silver']) .app-layout .recovery-pause-banner {
   border-color: #ead8ae;
   border-radius: 11px;
   background: var(--silver-warning-soft);
   color: #70551b;
 }
-:root:has(.app-layout[data-app-design='silver']) .app-layout :is(.recovery-pause-banner .app-icon, .recovery-threshold-note .app-icon) { color: #805c1d; }
+:root:has(.app-layout[data-app-design='silver']) .app-layout .recovery-pause-banner .app-icon { color: #805c1d; }
 :root:has(.app-layout[data-app-design='silver']) .app-layout .recovery-feedback:not([role='alert']) {
   border-color: #b9ded2;
   border-radius: 10px;

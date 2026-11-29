@@ -1,6 +1,5 @@
 export const INITIAL_GRACE_POINTS = 3;
 export const RECOVERY_WINDOW_DAYS = 3;
-export const ACTIVE_QUEST_LIMIT = 5;
 
 export const RECOVERY_STATUS = Object.freeze({
   ACTIVE: 'active',
@@ -27,7 +26,6 @@ function makeQuest({ id, occurrenceKey, task, actionId, actionTitle, actionDescr
     status: RECOVERY_STATUS.ACTIVE,
     completedDate: null,
     expiryDate: null,
-    thresholdEventId: null,
     gracePointEventId: null,
   };
 }
@@ -60,13 +58,13 @@ function gracePointEvent(state, { id, kind, date, questId, progressionRunId = nu
 }
 
 export function generateRecoveryQuest(state, task, { occurrenceKey, activationDate, actionId, progressionRunId } = {}) {
-  if (!task || !occurrenceKey) return { state, quest: null, thresholdTriggered: false, duplicate: false };
+  if (!task || !occurrenceKey) return { state, quest: null, duplicate: false };
   const existing = state.quests.find((quest) => quest.occurrenceKey === occurrenceKey);
-  if (existing) return { state, quest: existing, thresholdTriggered: false, duplicate: true };
+  if (existing) return { state, quest: existing, duplicate: true };
 
   const actionTitle = task.actionTitle || task.accountabilityAction || '';
   const actionDescription = task.actionDescription || task.accountabilityActionDescription || '';
-  if (!actionTitle.trim()) return { state, quest: null, thresholdTriggered: false, duplicate: false };
+  if (!actionTitle.trim()) return { state, quest: null, duplicate: false };
 
   const quest = makeQuest({
     id: `recovery-${occurrenceKey}`,
@@ -89,22 +87,7 @@ export function generateRecoveryQuest(state, task, { occurrenceKey, activationDa
     detail: `Created from the missed task “${quest.originalTaskName}”.`,
   }) };
 
-  const active = nextState.quests.filter((item) => item.status === RECOVERY_STATUS.ACTIVE);
-  if (active.length <= ACTIVE_QUEST_LIMIT) return { state: nextState, quest, thresholdTriggered: false, duplicate: false };
-
-  const eventId = `grace-point-threshold-${quest.id}`;
-  nextState = gracePointEvent(nextState, {
-    id: eventId,
-    progressionRunId: quest.progressionRunId,
-    kind: 'threshold',
-    date: quest.activationDate,
-    title: 'Missed Task Penalty Limit Exceeded — -1 Grace Point',
-    detail: 'The number of active Missed Task Penalties exceeded 5. One Grace Point was deducted, and all active Missed Task Penalties were cleared.',
-  });
-  nextState.quests = nextState.quests.map((item) => item.status === RECOVERY_STATUS.ACTIVE
-    ? { ...item, status: RECOVERY_STATUS.THRESHOLD_CLEARED, clearedDate: quest.activationDate, thresholdEventId: eventId }
-    : item);
-  return { state: nextState, quest: nextState.quests.find((item) => item.id === quest.id), thresholdTriggered: true, duplicate: false };
+  return { state: nextState, quest, duplicate: false };
 }
 
 export function completeRecoveryQuest(state, questId, completionDate = new Date().toISOString().slice(0, 10)) {

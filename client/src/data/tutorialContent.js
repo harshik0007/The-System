@@ -6,7 +6,7 @@ import {
   RANK_DISCIPLINE_CONFIG,
 } from './disciplineConfig.js';
 import { EMERGENCY_PAUSE_MAX_DAYS, EMERGENCY_PAUSE_MIN_DAYS, EMERGENCY_PAUSES_PER_MONTH } from '../utils/emergencyPauseManager.js';
-import { ACTIVE_QUEST_LIMIT, RECOVERY_WINDOW_DAYS } from '../utils/recoveryQuestManager.js';
+import { RECOVERY_WINDOW_DAYS } from '../utils/recoveryQuestManager.js';
 
 const redemptionWaitDays = GRACE_REDEMPTION_COOLDOWN_HOURS / 24;
 const originReward = RANK_DISCIPLINE_CONFIG.origin;
@@ -81,7 +81,6 @@ export const tutorialContent = [
       ['While waiting', 'You slowly lose XP every day.'],
       ['Finish in time', 'You keep your life. It gives no XP.'],
       ['Too late', 'You lose 1 life.'],
-      ['Limit', `${ACTIVE_QUEST_LIMIT} open at once. A ${ACTIVE_QUEST_LIMIT + 1}th costs 1 life and clears all.`],
     ],
   },
   {

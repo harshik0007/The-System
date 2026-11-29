@@ -17,7 +17,7 @@ const featureItems = [
   ['Forfeits', 'Choose a distinct Forfeit for every Task.'],
   ['Missed Task Penalties', 'A missed Task activates its own associated Forfeit as a Missed Task Penalty.'],
   ['72-hour deadline', 'You have 72 hours to complete an active Missed Task Penalty.'],
-  ['Grace Points', 'Start with 3. An expired penalty or a 6th active penalty can deduct a point.'],
+  ['Grace Points', 'Start with 3. Each penalty that is unfinished after 72 hours deducts one point.'],
   ['Progression Reset', 'Exhausted Grace Points trigger a Progression Reset that preserves the account.'],
   ['Task XP calculation', 'A 300 XP daily base pool is divided across original scheduled Tasks, then Rank multiplier and daily Rank XP cap apply. Awards are not active yet.'],
   ['Seven Ranks', 'Seven named Ranks follow a fixed lowest-to-highest order, each with a unique badge and rank-specific XP benefit.'],
@@ -65,7 +65,7 @@ function HowContent() {
     ['08', 'Review your progression', 'Follow Levels, seven Ranks, Monthly Analysis and the Leaderboard.'],
   ].map(([label, title, body]) => ({ label, title, body, icon: '↗' }));
   const details = [
-    { title: 'Grace Points', body: 'Start with 3. An expired penalty or a 6th active penalty can deduct one point; the sixth clears the active group.', href: '/rules#grace-points' },
+    { title: 'Grace Points', body: 'Start with 3. Each penalty that is unfinished after 72 hours deducts one point.', href: '/rules#grace-points' },
     { title: 'Emergency Pause', body: 'Up to 2 activations per calendar month, each lasting up to 7 consecutive days. A protected date does not break or pause Discipline.', href: '/rules#emergency-pause' },
     { title: 'Discipline Points', body: 'Qualify with 5 completed original scheduled tasks per non-paused day. Rank-based cycle rewards use a 4.00 point cap.', href: '/rules#discipline-points' },
   ].map((item, i) => ({ ...item, label: `0${i + 1}`, icon: '◇', action: 'Read rule' }));
@@ -102,7 +102,7 @@ function RulesContent() {
         <li><TermText>Its Forfeit becomes a Missed Task Penalty with a 72-hour timer.</TermText></li>
         <li>While a penalty is active, it drains 7% of the current Level requirement in XP at each daily reset.</li>
         <li>Completing the penalty before its deadline keeps you from losing a Grace Point. It doesn't return XP already deducted.</li>
-        <li><TermText>If a penalty expires, you lose 1 Grace Point. If 5 penalties are active and a 6th starts, you lose 1 Grace Point and all active penalties are cleared.</TermText></li>
+        <li><TermText>If a penalty is still unfinished after 72 hours, you lose 1 Grace Point.</TermText></li>
       </ul>,
     },
     {

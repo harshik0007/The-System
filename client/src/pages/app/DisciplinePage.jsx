@@ -187,7 +187,7 @@ export default function DisciplinePage() {
 
       <section className="discipline-drain app-panel" aria-labelledby="discipline-drain-title">
         <div className="discipline-drain__icon"><AppIcon name="recovery" /></div>
-        <div className="discipline-drain__copy"><p className="app-eyebrow">ACTIVE MISSED TASK PENALTIES · XP DRAIN</p><h2 id="discipline-drain-title">{activeQuests.length} active {activeQuests.length === 1 ? 'Missed Task Penalty' : 'Missed Task Penalties'} · {estimatedDrain.toFixed(2)} XP estimated at next reset</h2><p>{summary?.emergencyPauseActive ? `Emergency Pause is active${summary.emergencyPauseResumesAt ? ` until ${formatInstant(summary.emergencyPauseResumesAt)} IST` : ''}.` : `Each active penalty drains 7% of the current Level requirement (${currentLevelRequirement} XP). Completed, expired and cleared penalties stop future drains.`}</p></div>
+        <div className="discipline-drain__copy"><p className="app-eyebrow">ACTIVE MISSED TASK PENALTIES · XP DRAIN</p><h2 id="discipline-drain-title">{activeQuests.length} active {activeQuests.length === 1 ? 'Missed Task Penalty' : 'Missed Task Penalties'} · {estimatedDrain.toFixed(2)} XP estimated at next reset</h2><p>{summary?.emergencyPauseActive ? `Emergency Pause is active${summary.emergencyPauseResumesAt ? ` until ${formatInstant(summary.emergencyPauseResumesAt)} IST` : ''}.` : `Each active penalty drains 7% of the current Level requirement (${currentLevelRequirement} XP). Completed and expired penalties stop future drains; earlier cleared records stay inactive.`}</p></div>
         <Link to="/app/recovery-quests" className="discipline-drain__link">View penalties <AppIcon name="arrow" /></Link>
       </section>
 

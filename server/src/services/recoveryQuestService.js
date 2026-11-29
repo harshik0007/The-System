@@ -33,7 +33,6 @@ import { applyXpAdjustment, buildProgressionXpDto, calculateRecoveryQuestDrainCe
 export { getEmergencyPauseResumeAt, isEmergencyPauseActive };
 
 export const RECOVERY_WINDOW_HOURS = 72;
-export const ACTIVE_RECOVERY_QUEST_LIMIT = 5;
 const HOUR_MS = 60 * 60 * 1000;
 
 const asPlainSnapshot = (snapshot) => ({
@@ -183,39 +182,6 @@ async function expireQuestWithinSession({ userId, run, quest, occurredAt, sessio
   return { processed: true, reset: result.reset };
 }
 
-async function thresholdClearWithinSession({ userId, run, triggerQuest, occurredAt, session }) {
-  const eventKey = `recovery-quest-threshold:${triggerQuest._id}`;
-  const existing = await GracePointTransaction.findOne({ userId, sourceEventKey: eventKey }).session(session);
-  if (existing) return { thresholdTriggered: true, reset: null, transaction: existing };
-  const active = await RecoveryQuest.find({ userId, progressionRunId: run._id, status: 'active' }).sort({ activatedAt: 1, _id: 1 }).session(session);
-  if (active.length <= ACTIVE_RECOVERY_QUEST_LIMIT) return { thresholdTriggered: false, reset: null, transaction: null };
-  const questIds = active.map((quest) => quest._id);
-  await RecoveryQuest.updateMany({ _id: { $in: questIds }, userId, progressionRunId: run._id, status: 'active' }, {
-    $set: { status: 'threshold-cleared', thresholdClearedAt: occurredAt },
-  }, { session, runValidators: true });
-  const result = await deductGracePointWithinSession({
-    userId,
-    run,
-    sourceId: triggerQuest._id,
-    sourceEventKey: eventKey,
-    type: 'sixth-quest-threshold',
-    occurredAt,
-    metadata: { clearedQuestIds: questIds.map(String), activeCountAtThreshold: active.length },
-    session,
-  });
-  await RecoveryQuest.updateMany({ _id: { $in: questIds }, userId, progressionRunId: run._id, status: 'threshold-cleared' }, {
-    $set: { thresholdTransactionId: result.transaction._id },
-  }, { session });
-  await createNotificationWithinSession({
-    userId, progressionRunId: run._id, category: 'recovery-quests', eventType: 'recovery-quest-threshold-cleared',
-    title: 'Penalty limit reached',
-    description: 'All active penalties were cleared at the limit, and one Grace Point was deducted.',
-    targetRoute: '/app/recovery-quests', idempotencyKey: `recovery-quest-threshold:${result.transaction._id}`,
-    occurredAt, session,
-  });
-  return { thresholdTriggered: true, reset: result.reset, transaction: result.transaction };
-}
-
 async function processMissedOccurrencesWithinSession({ userId, run, schedule, dateKey, activatedAt, session }) {
   if (!schedule || dateKey < schedule.effectiveStartDate || (schedule.effectiveEndDate && dateKey > schedule.effectiveEndDate)) return { generated: 0, reset: null };
   await ensureTaskOccurrencesWithinSession({
@@ -272,8 +238,6 @@ async function processMissedOccurrencesWithinSession({ userId, run, schedule, da
       targetRoute: '/app/recovery-quests', idempotencyKey: `recovery-quest-activated:${quest._id}`,
       occurredAt: activatedAt, session,
     });
-    const threshold = await thresholdClearWithinSession({ userId, run, triggerQuest: quest, occurredAt: activatedAt, session });
-    if (threshold.reset) return { generated, reset: threshold.reset };
   }
   return { generated, reset: null };
 }

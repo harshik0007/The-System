@@ -107,8 +107,8 @@ export async function downloadPdf(request, response) {
     row('Rank transitions', summary.metrics.xp.rankTransitions.length ? summary.metrics.xp.rankTransitions.map((event) => `${event.date}: ${monthly.rankLabel(event.from)} to ${monthly.rankLabel(event.to)}`).join('; ') : 'None recorded');
     heading('Recovery and Grace Points');
     row('Missed Task Penalties generated', display(summary.metrics.recovery.generated));
-    row('Completed / expired / threshold-cleared', `${display(summary.metrics.recovery.completed)} / ${display(summary.metrics.recovery.expired)} / ${display(summary.metrics.recovery.thresholdCleared)}`);
-    row('Grace Points added / expiry deductions / threshold deductions', `${display(summary.metrics.gracePoints.added)} / ${display(summary.metrics.gracePoints.expiryDeductions)} / ${display(summary.metrics.gracePoints.thresholdDeductions)}`);
+    row('Completed / expired / earlier-rule clearings', `${display(summary.metrics.recovery.completed)} / ${display(summary.metrics.recovery.expired)} / ${display(summary.metrics.recovery.thresholdCleared)}`);
+    row('Grace Points added / deadline deductions / earlier-rule deductions', `${display(summary.metrics.gracePoints.added)} / ${display(summary.metrics.gracePoints.expiryDeductions)} / ${display(summary.metrics.gracePoints.thresholdDeductions)}`);
     heading('Discipline Points');
     row('DP earned / redeemed', `${display(summary.metrics.disciplinePoints.earned)} / ${display(summary.metrics.disciplinePoints.redeemed)}`);
     row('Recurring-cycle / Rank-entry DP', `${display(summary.metrics.disciplinePoints.recurringAwarded)} / ${display(summary.metrics.disciplinePoints.rankEntryAwarded)}`);

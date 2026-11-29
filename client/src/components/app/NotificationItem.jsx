@@ -35,8 +35,9 @@ export default function NotificationItem({ notification, compact = false, onMark
       : 'standard';
   const destination = resolveNotificationDestination(notification) || '/app/notifications';
   const displayedAt = notification.occurredAt || notification.createdAt;
-  const title = displayNotificationText(notification.title);
-  const description = displayNotificationText(notification.description);
+  const isEarlierPenaltyLimitNotice = notification.eventType === 'recovery-quest-threshold-cleared';
+  const title = isEarlierPenaltyLimitNotice ? 'Earlier Grace Point deduction' : displayNotificationText(notification.title);
+  const description = isEarlierPenaltyLimitNotice ? 'This was saved under an earlier rule and remains in your notification history.' : displayNotificationText(notification.description);
   const markReadSafely = async (quiet = false) => {
     if (notification.isRead || !onMarkRead || markingRead || deleting) return;
     setMarkingRead(true);

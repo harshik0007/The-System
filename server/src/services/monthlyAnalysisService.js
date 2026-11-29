@@ -468,8 +468,8 @@ export async function compareMonthlySummaries(userId, firstMonth, secondMonth, {
     ['Scheduled Tasks', 'tasks.scheduled'], ['Completed Tasks', 'tasks.completed'], ['Missed Tasks', 'tasks.missed'], ['Task completion rate', 'tasks.completionRate'],
     ['Qualified Discipline days', 'discipline.qualifyingDays'], ['Non-qualified Discipline days', 'discipline.nonQualifyingDays'],
     ['XP earned', 'xp.earned'], ['XP drained', 'xp.drained'], ['Net XP', 'xp.net'], ['Missed Task Penalties generated', 'recovery.generated'],
-    ['Missed Task Penalties completed', 'recovery.completed'], ['Missed Task Penalties expired', 'recovery.expired'], ['Missed Task Penalties threshold-cleared', 'recovery.thresholdCleared'],
-    ['Grace Points added', 'gracePoints.added'], ['Grace Points deducted on Quest expiry', 'gracePoints.expiryDeductions'], ['Grace Points deducted at threshold', 'gracePoints.thresholdDeductions'],
+    ['Missed Task Penalties completed', 'recovery.completed'], ['Missed Task Penalties expired', 'recovery.expired'], ['Missed Task Penalties cleared under earlier rules', 'recovery.thresholdCleared'],
+    ['Grace Points added', 'gracePoints.added'], ['Grace Points deducted after the deadline', 'gracePoints.expiryDeductions'], ['Grace Points deducted under earlier rules', 'gracePoints.thresholdDeductions'],
     ['Discipline Points earned', 'disciplinePoints.earned'], ['Discipline Points redeemed', 'disciplinePoints.redeemed'], ['Emergency Pause activations', 'emergencyPause.activations'], ['Protected dates', 'discipline.protectedDays'],
   ];
   const readPath = (object, path) => path.split('.').reduce((value, key) => value?.[key], object);

@@ -17,7 +17,7 @@ export default function GracePointSummary({ recoveryState, compact = false, serv
         <span className={recoveryState.gracePoints > 0 ? 'is-available' : ''} />
         <strong>{recoveryState.gracePoints} POINT{recoveryState.gracePoints === 1 ? '' : 'S'}</strong>
       </div>
-      <p className="grace-charge-summary__explanation">Grace Points protect progression. An expired Missed Task Penalty costs one point; starting a sixth active penalty costs one point and clears all active penalties.</p>
+      <p className="grace-charge-summary__explanation">Grace Points protect progression. Each Missed Task Penalty that is still incomplete after 72 hours deducts one point.</p>
       {compact && <div className="dashboard-grace-panel__links"><Link to="/rules#grace-points" className="dashboard-text-link">Grace Point rules <span aria-hidden="true">↗</span></Link><Link to="/rules#emergency-pause" className="dashboard-text-link">Emergency Pause <span aria-hidden="true">↗</span></Link></div>}
       {recoveryState.gracePoints === 0 && <p className="grace-charge-summary__warning" role="alert"><strong>Progression Reset warning.</strong> Reaching zero starts a fresh progression run while preserving the Member identity and lifetime records.</p>}
       {!compact && <div className="grace-charge-summary__events" aria-live="polite">
@@ -25,7 +25,7 @@ export default function GracePointSummary({ recoveryState, compact = false, serv
         {recentEvents.length ? <ul>{recentEvents.map((event) => (
           <li key={event.id} className={`grace-charge-event grace-charge-event--${event.kind}`}>
             <span className="grace-charge-event__amount">{event.kind === 'redemption' ? '+' : '−'}{event.appliedAmount}</span>
-            <span><strong>{event.title}</strong><small>{event.detail}</small></span>
+            <span><strong>{event.kind === 'threshold' || event.kind === 'historical-threshold' ? 'Earlier Grace Point deduction' : event.title}</strong><small>{event.kind === 'threshold' || event.kind === 'historical-threshold' ? 'Saved under an earlier rule and kept for your history.' : event.detail}</small></span>
             <time dateTime={event.date}>{new Date(event.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })}</time>
           </li>
         ))}</ul> : <p className="grace-charge-summary__empty">{serverBacked ? 'No Grace Point transactions are recorded in this progression run.' : 'No Grace Points have been deducted in this preview.'}</p>}

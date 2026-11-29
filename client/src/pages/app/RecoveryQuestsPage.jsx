@@ -31,7 +31,7 @@ function formatRemaining(milliseconds) {
 }
 
 function statusLabel(quest) {
-  if (quest.status === RECOVERY_STATUS.THRESHOLD_CLEARED) return 'Cleared by penalty limit';
+  if (quest.status === RECOVERY_STATUS.THRESHOLD_CLEARED) return 'Cleared under earlier rule';
   if (quest.status === RECOVERY_STATUS.EXPIRED) return 'Failed / Expired';
   return quest.status[0].toUpperCase() + quest.status.slice(1);
 }
@@ -67,7 +67,7 @@ function QuestCard({ quest, onComplete, paused = false }) {
       </div> : <div className="recovery-quest-card__history">
         {completed && <span>Completed {formatDate(quest.completedAt)}</span>}
         {expired && <span>Expired {formatDate(quest.expiredAt)} · one Grace Point deducted{quest.gracePointTransactionId ? '' : ' (transaction pending)'}</span>}
-        {quest.status === RECOVERY_STATUS.THRESHOLD_CLEARED && <p>Cleared when a sixth active Missed Task Penalty was generated. No individual expiry deduction applies.</p>}
+        {quest.status === RECOVERY_STATUS.THRESHOLD_CLEARED && <p>This historical record was cleared under an earlier rule. No expiry deduction applied.</p>}
       </div>}
       {active && <div className="recovery-quest-card__actions">
         {!paused && <button type="button" className="recovery-complete-button" onClick={() => onComplete(quest)}><AppIcon name="tasks" />Complete Missed Task Penalty</button>}
@@ -103,10 +103,10 @@ export default function RecoveryQuestsPage() {
     gracePoints: gracePoints?.balance ?? 0,
     gracePointEvents: (gracePointTransactions || []).map((event) => ({
       id: event.id,
-      kind: event.type === 'sixth-quest-threshold' ? 'threshold' : event.type === 'dp-redemption' ? 'redemption' : 'expiry',
+      kind: event.type === 'sixth-quest-threshold' ? 'historical-threshold' : event.type === 'dp-redemption' ? 'redemption' : 'expiry',
       date: event.occurredAt,
-      title: event.type === 'sixth-quest-threshold' ? 'Sixth active Missed Task Penalty' : event.type === 'dp-redemption' ? 'Discipline Point redemption' : 'Missed Task Penalty expired',
-      detail: event.type === 'sixth-quest-threshold' ? 'One Grace Point was deducted and the active penalty group was cleared.' : event.type === 'dp-redemption' ? 'One Grace Point was added through redemption.' : 'One Grace Point was deducted when a penalty expired.',
+      title: event.type === 'sixth-quest-threshold' ? 'Earlier Grace Point deduction' : event.type === 'dp-redemption' ? 'Discipline Point redemption' : 'Missed Task Penalty expired',
+      detail: event.type === 'sixth-quest-threshold' ? 'Saved under an earlier rule and kept for your history.' : event.type === 'dp-redemption' ? 'One Grace Point was added through redemption.' : 'One Grace Point was deducted when a penalty expired.',
       appliedAmount: Math.abs(event.delta),
     })),
   }), [gracePoints, gracePointTransactions]);
@@ -152,13 +152,12 @@ export default function RecoveryQuestsPage() {
             <div className="is-active"><strong>{counts.active}</strong><span>Active</span></div>
             <div><strong>{counts.completed}</strong><span>Completed</span></div>
             <div className="is-expired"><strong>{counts.expired}</strong><span>Failed / Expired</span></div>
-            <div className="is-cleared"><strong>{counts.cleared}</strong><span>Threshold cleared</span></div>
+            <div className="is-cleared"><strong>{counts.cleared}</strong><span>Earlier clearings</span></div>
           </div>
         </section>
         <GracePointSummary recoveryState={recoveryState} />
       </div>
 
-      {activeCount >= 4 && <div className={`recovery-threshold-note${activeCount === 5 ? ' is-at-limit' : ''}`} role="status"><AppIcon name="activity" /><span><strong>{activeCount === 5 ? 'Penalty limit reached.' : `${5 - activeCount} more active ${5 - activeCount === 1 ? 'penalty' : 'penalties'} until the limit.`}</strong> Starting a 6th active penalty deducts one Grace Point and clears all active penalties.</span></div>}
       <section className="recovery-quest-section" aria-labelledby="recovery-quest-list-title">
         <div className="recovery-quest-section__heading"><div><p className="app-eyebrow">YOUR COMMITMENTS</p><h2 id="recovery-quest-list-title">Penalty history</h2><p>Each penalty is the action you chose for a Task you missed.</p></div></div>
         <div className="recovery-tabs" role="group" aria-label="Filter Missed Task Penalties">
@@ -166,12 +165,12 @@ export default function RecoveryQuestsPage() {
         </div>
         {recoveryLoading && !recoveryLoaded && quests.length === 0 ? <PageLoadingSkeleton variant="rows" compact label="Loading Missed Task Penalty records" /> : filteredQuests.length ? <div className="recovery-quest-list">
           {filteredQuests.map((quest) => <QuestCard key={quest.id} quest={quest} onComplete={setConfirmQuest} paused={isEmergencyPauseActive} />)}
-        </div> : <div className="recovery-empty-state"><span><AppIcon name="recovery" /></span><h3>{filter === 'active' ? 'No active Missed Task Penalties' : 'No records in this view'}</h3><p>{filter === 'active' ? 'When an original scheduled Task is finalized as missed, its saved Forfeit appears here.' : 'Completed, expired and threshold-cleared records remain available in All.'}</p></div>}
+        </div> : <div className="recovery-empty-state"><span><AppIcon name="recovery" /></span><h3>{filter === 'active' ? 'No active Missed Task Penalties' : 'No records in this view'}</h3><p>{filter === 'active' ? 'When an original scheduled Task is finalized as missed, its saved Forfeit appears here.' : 'Completed, expired and earlier cleared records remain available in All.'}</p></div>}
       </section>
 
       <div className="recovery-rules-grid">
         <article className="app-panel recovery-rule-card"><span className="recovery-rule-card__icon"><AppIcon name="clock" /></span><div><p className="app-eyebrow">TIME TO COMPLETE</p><h3>Exactly 72 hours</h3><p>Complete each penalty within 72 hours. Emergency Pause stops the countdown and preserves the time left.</p></div></article>
-        <article className="app-panel recovery-rule-card"><span className="recovery-rule-card__icon recovery-rule-card__icon--warning"><AppIcon name="activity" /></span><div><p className="app-eyebrow">PENALTY LIMIT</p><h3>Five active penalties</h3><p>A 6th active penalty deducts one Grace Point and clears the active group. Cleared records remain in All.</p></div></article>
+        <article className="app-panel recovery-rule-card"><span className="recovery-rule-card__icon recovery-rule-card__icon--warning"><AppIcon name="shield" /></span><div><p className="app-eyebrow">GRACE POINTS</p><h3>One point after 72 hours</h3><p>A Missed Task Penalty that is still unfinished at its deadline deducts one Grace Point.</p></div></article>
       </div>
 
       {confirmQuest && <div className="recovery-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setConfirmQuest(null); }}>

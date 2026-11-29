@@ -277,23 +277,21 @@ test('Milestone 21 recovery lifecycle, XP drain, reset, API and Pause integratio
     assert.equal(await GracePointTransaction.countDocuments({ userId: fixture.userId }), 0, 'A completed Quest is never charged on later expiry processing.');
   });
 
-  await t.test('sixth Quest threshold clears six and the next deterministic Quest begins a new active cycle', async () => {
+  await t.test('Missed Task Penalties remain active regardless of count; only expiry deducts Grace Points', async () => {
     const fixture = await createFixture({ startDate: '2026-06-10', taskCount: 7, scheduledIndexes: [0, 1, 2, 3, 4, 5, 6], scheduleEndDate: '2026-06-10', runOverrides: { gracePoints: 2 } });
     const result = await processRecoveryQuestDailyReset({ userId: fixture.userId, resetDate: '2026-06-11', now: day('2026-06-12') });
     assert.equal(result.generated, 7);
     const quests = await RecoveryQuest.find({ userId: fixture.userId, progressionRunId: fixture.run._id }).sort({ activatedAt: 1, _id: 1 });
-    assert.equal(quests.filter((quest) => quest.status === 'threshold-cleared').length, 6);
-    assert.equal(quests.filter((quest) => quest.status === 'active').length, 1);
+    assert.equal(quests.length, 7);
+    assert.ok(quests.every((quest) => quest.status === 'active'));
     assert.ok(quests.every((quest) => quest.sourceSnapshot.accountabilityActionTitle));
     const tx = await GracePointTransaction.find({ userId: fixture.userId, progressionRunId: fixture.run._id });
-    assert.equal(tx.length, 1);
-    assert.equal(tx[0].type, 'sixth-quest-threshold');
-    assert.equal(tx[0].delta, -1);
-    assert.equal(await Notification.countDocuments({ userId: fixture.userId, eventType: 'recovery-quest-threshold-cleared' }), 1);
-    assert.equal((await ProgressionRun.findById(fixture.run._id)).gracePoints, 1);
+    assert.equal(tx.length, 0);
+    assert.equal(await Notification.countDocuments({ userId: fixture.userId, eventType: 'recovery-quest-threshold-cleared' }), 0);
+    assert.equal((await ProgressionRun.findById(fixture.run._id)).gracePoints, 2);
     assert.equal(await XpTransaction.countDocuments({ userId: fixture.userId }), 0, 'Newly generated Quests are not drained on their activation reset.');
     await processRecoveryQuestDailyReset({ userId: fixture.userId, resetDate: '2026-06-11', now: day('2026-06-12') });
-    assert.equal(await GracePointTransaction.countDocuments({ userId: fixture.userId }), 1, 'Retrying the reset cannot duplicate the threshold deduction.');
+    assert.equal(await GracePointTransaction.countDocuments({ userId: fixture.userId }), 0, 'Retrying the reset does not create a penalty-limit deduction.');
   });
 
   await t.test('XP drain cannot reduce XP or Level below zero', async () => {
@@ -392,7 +390,7 @@ test('Milestone 21 recovery lifecycle, XP drain, reset, API and Pause integratio
     assert.equal(await ProgressionResetEvent.countDocuments({ userId: fixture.userId }), 1, 'A retry cannot start a second reset.');
   });
 
-  await t.test('a sixth-Quest threshold at one Grace Point triggers one reset and stops old-run generation', async () => {
+  await t.test('generating more than five penalties at one Grace Point does not reset the run', async () => {
     const fixture = await createFixture({
       startDate: '2026-06-10',
       taskCount: 7,
@@ -403,21 +401,20 @@ test('Milestone 21 recovery lifecycle, XP drain, reset, API and Pause integratio
     });
     const result = await processRecoveryQuestDailyReset({ userId: fixture.userId, resetDate: '2026-06-11', now: day('2026-06-12') });
     assert.equal(result.processed, true);
-    assert.equal(result.generated, 6);
-    assert.equal(result.reset.resetEvent.resetCountAfter, 3);
+    assert.equal(result.generated, 7);
     const oldRun = await ProgressionRun.findById(fixture.run._id);
-    assert.equal(oldRun.status, 'ended');
+    assert.equal(oldRun.status, 'active');
     const quests = await RecoveryQuest.find({ userId: fixture.userId, progressionRunId: fixture.run._id });
-    assert.equal(quests.length, 6);
-    assert.ok(quests.every((quest) => quest.status === 'threshold-cleared'));
-    assert.equal((await TaskOccurrence.findById(fixture.occurrences[6]._id)).status, 'scheduled', 'Processing stops once the old run resets.');
-    assert.equal(await GracePointTransaction.countDocuments({ userId: fixture.userId, progressionRunId: fixture.run._id }), 1);
+    assert.equal(quests.length, 7);
+    assert.ok(quests.every((quest) => quest.status === 'active'));
+    assert.equal((await TaskOccurrence.findById(fixture.occurrences[6]._id)).status, 'missed');
+    assert.equal(await GracePointTransaction.countDocuments({ userId: fixture.userId, progressionRunId: fixture.run._id }), 0);
     assert.equal((await ProgressionRun.find({ userId: fixture.userId, status: 'active' })).length, 1);
     const member = await User.findById(fixture.userId);
-    assert.equal(member.resetCount, 3);
+    assert.equal(member.resetCount, 2);
     assert.equal(member.highestRankAchieved, 'apex');
     await processRecoveryQuestDailyReset({ userId: fixture.userId, resetDate: '2026-06-11', now: day('2026-06-12') });
-    assert.equal((await User.findById(fixture.userId)).resetCount, 3, 'Retrying the threshold reset cannot increment Reset Count again.');
+    assert.equal((await User.findById(fixture.userId)).resetCount, 2, 'Retrying missed-Task processing does not reset the run.');
   });
 
   await t.test('Emergency Pause freezes countdown and drain; resumed processing uses remaining time', async () => {
