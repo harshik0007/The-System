@@ -52,6 +52,7 @@ export function TaskBackendProvider({ children }) {
   const [progressionResetNotice, setProgressionResetNotice] = useState(null);
   const [recoveryLoading, setRecoveryLoading] = useState(true);
   const [recoveryLoaded, setRecoveryLoaded] = useState(false);
+  const recoveryLoadedRef = useRef(false);
   const [recoveryError, setRecoveryError] = useState('');
   const [emergencyPause, setEmergencyPause] = useState(null);
   const [emergencyPauseLoading, setEmergencyPauseLoading] = useState(false);
@@ -144,41 +145,47 @@ export function TaskBackendProvider({ children }) {
     recoveryControllerRef.current?.abort();
     const controller = new AbortController();
     recoveryControllerRef.current = controller;
-    setRecoveryLoading(true);
+    if (!recoveryLoadedRef.current) setRecoveryLoading(true);
     setRecoveryError('');
     try {
       const isDisciplineRoute = pathname === '/app/discipline';
+      const isDashboardRoute = pathname === '/app/dashboard' || pathname === '/app';
+      const isRecoveryRoute = pathname === '/app/recovery-quests';
+      const needsQuestData = isDashboardRoute || isRecoveryRoute || isDisciplineRoute;
+      const needsGraceHistory = isDashboardRoute || isRecoveryRoute;
       const needsDisciplineCalendar = isDisciplineRoute || pathname === '/app/profile';
       const requests = [
-        ['quests', taskApi.recoveryQuests({ signal: controller.signal })],
         ['emergencyPause', taskApi.emergencyPauseStatus({ signal: controller.signal })],
-        ['gracePoints', taskApi.gracePoints({ signal: controller.signal })],
-        ['graceTransactions', taskApi.gracePointTransactions(50, { signal: controller.signal })],
         ['progression', taskApi.currentProgression({ signal: controller.signal })],
         ['disciplineSummary', taskApi.disciplineSummary({ signal: controller.signal })],
       ];
+      if (needsQuestData) requests.push(['quests', taskApi.recoveryQuests({ signal: controller.signal })]);
+      if (needsGraceHistory) {
+        requests.push(['gracePoints', taskApi.gracePoints({ signal: controller.signal })]);
+        requests.push(['graceTransactions', taskApi.gracePointTransactions(50, { signal: controller.signal })]);
+      }
       if (needsDisciplineCalendar) requests.push(['disciplineCalendar', taskApi.disciplineCalendar({}, { signal: controller.signal })]);
       if (isDisciplineRoute) requests.push(['disciplineTransactions', taskApi.disciplineTransactions(50, { signal: controller.signal })]);
       const settled = await Promise.allSettled(requests.map(([, request]) => request));
       const results = Object.fromEntries(requests.map(([key], index) => [key, settled[index]]));
       if (requestId !== recoveryRequestIdRef.current) return;
-      const baseFailure = ['quests', 'gracePoints', 'graceTransactions', 'progression']
+      const baseFailure = ['progression', ...(needsQuestData ? ['quests'] : []), ...(needsGraceHistory ? ['gracePoints', 'graceTransactions'] : [])]
         .map((key) => results[key]).find((result) => result?.status === 'rejected' && result.reason?.name !== 'AbortError');
       const pauseFailure = results.emergencyPause?.status === 'rejected' && results.emergencyPause.reason?.name !== 'AbortError'
         ? results.emergencyPause.reason : null;
       const disciplineFailure = ['disciplineSummary', ...(needsDisciplineCalendar ? ['disciplineCalendar'] : []), ...(isDisciplineRoute ? ['disciplineTransactions'] : [])]
         .map((key) => results[key]).find((result) => result?.status === 'rejected' && result.reason?.name !== 'AbortError');
-      if (results.quests.status === 'fulfilled') setRecoveryQuests(results.quests.value.quests || []);
+      if (results.quests?.status === 'fulfilled') setRecoveryQuests(results.quests.value.quests || []);
       if (results.emergencyPause.status === 'fulfilled') setEmergencyPause(results.emergencyPause.value);
       // A failed refresh is not proof that the server ended a pause. Retain
       // the last server-confirmed status so route changes and short network
       // hiccups do not flicker or restart the application-wide atmosphere.
       setEmergencyPauseError(pauseFailure?.message || '');
-      if (results.gracePoints.status === 'fulfilled') setGracePoints(results.gracePoints.value);
-      if (results.graceTransactions.status === 'fulfilled') setGracePointTransactions(results.graceTransactions.value.transactions || []);
+      if (results.gracePoints?.status === 'fulfilled') setGracePoints(results.gracePoints.value);
+      if (results.graceTransactions?.status === 'fulfilled') setGracePointTransactions(results.graceTransactions.value.transactions || []);
       if (results.disciplineSummary.status === 'fulfilled') setDisciplineSummary(results.disciplineSummary.value.summary || null);
-      if (needsDisciplineCalendar && results.disciplineCalendar.status === 'fulfilled') setDisciplineCalendar(results.disciplineCalendar.value);
-      if (isDisciplineRoute && results.disciplineTransactions.status === 'fulfilled') setDisciplineTransactions(results.disciplineTransactions.value.transactions || []);
+      if (needsDisciplineCalendar && results.disciplineCalendar?.status === 'fulfilled') setDisciplineCalendar(results.disciplineCalendar.value);
+      if (isDisciplineRoute && results.disciplineTransactions?.status === 'fulfilled') setDisciplineTransactions(results.disciplineTransactions.value.transactions || []);
       setDisciplineError(disciplineFailure?.reason?.message || '');
       if (results.progression.status === 'fulfilled') {
         const nextProgression = results.progression.value;
@@ -247,6 +254,7 @@ export function TaskBackendProvider({ children }) {
     } finally {
       if (requestId === recoveryRequestIdRef.current) {
         setRecoveryLoading(false);
+        recoveryLoadedRef.current = true;
         setRecoveryLoaded(true);
       }
     }
@@ -254,7 +262,7 @@ export function TaskBackendProvider({ children }) {
 
   const completeRecoveryQuest = useCallback(async (questId) => {
     const result = await taskApi.completeRecoveryQuest(questId);
-    await refreshRecovery();
+    void refreshRecovery();
     return result;
   }, [refreshRecovery]);
 
@@ -263,12 +271,13 @@ export function TaskBackendProvider({ children }) {
     setEmergencyPauseError('');
     try {
       const result = await taskApi.activateEmergencyPause(durationDays);
+      setEmergencyPause(result);
       window.dispatchEvent(new CustomEvent('system:emergency-pause-activation-confirmed'));
-      await refreshRecovery();
+      void refreshRecovery();
       return result;
     } catch (requestError) {
       setEmergencyPauseError(requestError?.message || 'Emergency Pause could not be activated.');
-      await refreshRecovery();
+      void refreshRecovery();
       throw requestError;
     } finally {
       setEmergencyPauseLoading(false);
@@ -282,11 +291,11 @@ export function TaskBackendProvider({ children }) {
       const result = await taskApi.resumeEmergencyPause();
       setEmergencyPause(result);
       window.dispatchEvent(new CustomEvent('system:emergency-pause-resume-confirmed'));
-      await refreshRecovery();
+      void refreshRecovery();
       return result;
     } catch (requestError) {
       setEmergencyPauseError(requestError?.message || 'Emergency Pause could not be resumed.');
-      await refreshRecovery();
+      void refreshRecovery();
       throw requestError;
     } finally {
       setEmergencyPauseLoading(false);
@@ -295,7 +304,7 @@ export function TaskBackendProvider({ children }) {
 
   const redeemDisciplinePoint = useCallback(async (idempotencyKey) => {
     const result = await taskApi.redeemDisciplinePoint(idempotencyKey);
-    await refreshRecovery();
+    void refreshRecovery();
     return result;
   }, [refreshRecovery]);
 
@@ -316,17 +325,43 @@ export function TaskBackendProvider({ children }) {
     if (!pathname.startsWith('/app')) return undefined;
     let active = true;
     const load = () => { if (active) void refreshRecovery(); };
+    let lastReturnRefreshAt = 0;
+    const loadOnReturn = () => {
+      if (document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (now - lastReturnRefreshAt < 1500) return;
+      lastReturnRefreshAt = now;
+      load();
+    };
     const timer = window.setTimeout(load, 0);
-    const interval = window.setInterval(load, 15_000);
-    const syncOnReturn = () => { if (document.visibilityState === 'visible') load(); };
-    window.addEventListener('focus', syncOnReturn);
-    document.addEventListener('visibilitychange', syncOnReturn);
+    let pausePollController = null;
+    const pauseInterval = window.setInterval(() => {
+      if (!active || document.visibilityState !== 'visible') return;
+      pausePollController?.abort();
+      const controller = new AbortController();
+      pausePollController = controller;
+      void taskApi.emergencyPauseStatus({ signal: controller.signal })
+        .then((status) => {
+          if (active) {
+            setEmergencyPause(status);
+            setEmergencyPauseError('');
+          }
+        })
+        .catch((requestError) => {
+          if (active && requestError?.name !== 'AbortError') {
+            setEmergencyPauseError(requestError?.message || 'Emergency Pause status could not be refreshed.');
+          }
+        });
+    }, 60_000);
+    window.addEventListener('focus', loadOnReturn);
+    document.addEventListener('visibilitychange', loadOnReturn);
     return () => {
       active = false;
       window.clearTimeout(timer);
-      window.clearInterval(interval);
-      window.removeEventListener('focus', syncOnReturn);
-      document.removeEventListener('visibilitychange', syncOnReturn);
+      window.clearInterval(pauseInterval);
+      pausePollController?.abort();
+      window.removeEventListener('focus', loadOnReturn);
+      document.removeEventListener('visibilitychange', loadOnReturn);
       recoveryControllerRef.current?.abort();
     };
   }, [pathname, refreshRecovery]);

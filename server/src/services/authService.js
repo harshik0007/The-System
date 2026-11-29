@@ -220,14 +220,17 @@ export function createAuthService({
       const names = validateNames({ firstName, middleName, lastName });
       validatePasswordPair(password, confirmPassword, passwordTools);
 
-      const existingEmail = await UserModel.findOne({ emailNormalized: cleanEmail }).select('authMethod authProviders +passwordHash +googleSub');
+      const [existingEmail, usernameExists] = await Promise.all([
+        UserModel.findOne({ emailNormalized: cleanEmail }).select('authMethod authProviders +passwordHash +googleSub'),
+        UserModel.exists({ usernameNormalized: cleanUsername.normalized }),
+      ]);
       if (existingEmail) {
         const method = resolveAuthMethod(existingEmail);
         if (method && method !== 'local') throw accountMethodConflict(method);
         if (!method) throw new ConflictError('ACCOUNT_METHOD_CONFLICT', 'This account has an unsupported sign-in setup. Contact support before creating another account.');
         throw new ConflictError('EMAIL_ALREADY_EXISTS', 'An account already uses this email address.');
       }
-      if (await UserModel.exists({ usernameNormalized: cleanUsername.normalized })) throw new ConflictError('USERNAME_ALREADY_TAKEN', 'That username is already in use.');
+      if (usernameExists) throw new ConflictError('USERNAME_ALREADY_TAKEN', 'That username is already in use.');
       const passwordHash = await passwordTools.hashPassword(password);
       const recovery = newRecoveryCodeSet();
       let user;

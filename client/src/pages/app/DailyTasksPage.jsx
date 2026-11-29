@@ -100,7 +100,7 @@ export default function DailyTasksPage() {
       }
       idempotencyKeyRef.current = createIdempotencyKey();
       setChangeTarget(null);
-      await refresh();
+      void refresh({ silent: true });
       notifySuccess(mode === 'delete'
         ? `Delete Task is pending until ${formatTaskDateKey(effectiveDate)}. Today's scheduled occurrence remains available; previous occurrences and snapshots are preserved.`
         : mode === 'reschedule'
@@ -143,7 +143,7 @@ export default function DailyTasksPage() {
           result.progression ? `Current Rank ${result.progression.currentRank.name} · ${result.progression.currentRank.multiplierLabel} · ${Number(result.progression.dailyXp.remaining).toLocaleString('en-US')} daily XP remaining.` : '',
         ].filter(Boolean).join(' '), { duration: 9000 });
       }
-      await Promise.all([refresh({ silent: true }), refreshRecovery()]);
+      void Promise.all([refresh({ silent: true }), refreshRecovery()]);
     } catch (requestError) {
       const message = requestError.message || 'The Task completion could not be saved.';
       setSubmissionError(message);

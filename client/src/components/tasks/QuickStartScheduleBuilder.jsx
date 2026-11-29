@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import AppIcon from '../app/AppIcon.jsx';
 import QuickStartIntro from '../app/QuickStartIntro.jsx';
 import { TermText } from '../app/Term.jsx';
-import { useTaskBackend } from '../../context/TaskBackendContext.jsx';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { useFlashMessages } from '../../context/FlashMessageContext.jsx';
 import { createIdempotencyKey, taskApi } from '../../services/taskApi.js';
@@ -112,7 +111,6 @@ function ScreenHeading({ step, title, description }) {
 
 export default function QuickStartScheduleBuilder({ onCancel }) {
   const { notifyInfo, notifySuccess, notifyError } = useFlashMessages();
-  const { refresh } = useTaskBackend();
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
   const saveLockRef = useRef(false);
@@ -260,7 +258,6 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
     try {
       await taskApi.createSchedule(payload, idempotencyKeyRef.current);
       updateFirstRunProgress({ planCreated: true });
-      await refresh();
       idempotencyKeyRef.current = createIdempotencyKey();
       notifySuccess('Your daily plan is ready.');
       navigate('/app/dashboard', { replace: true, state: { quickStartCreated: true, firstTaskName } });

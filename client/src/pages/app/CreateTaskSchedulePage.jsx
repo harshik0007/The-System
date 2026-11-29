@@ -402,7 +402,6 @@ export default function CreateTaskSchedulePage() {
           accountabilityAction: { title: task.actionTitle, description: task.actionDescription, weakness: task.weakness },
         })),
       }, scheduleKeyRef.current);
-      await refresh();
       scheduleKeyRef.current = createIdempotencyKey();
       notifySuccess('Your schedule is ready. Start with today’s Tasks.');
       navigate('/app/tasks', { replace: true, state: { scheduleCreated: true } });
@@ -490,7 +489,7 @@ function ActiveScheduleManager({ schedule, tasks, allowance, todayDate, loading,
         cycleDays: draft.cycleDays,
         accountabilityAction: { title: draft.actionTitle, description: draft.actionDescription, weakness: draft.weakness },
       }, idempotencyKeyRef.current);
-      await onRefresh();
+      void onRefresh({ silent: true });
       idempotencyKeyRef.current = createIdempotencyKey();
       setDraft(initialTaskDraft());
       setAttempted(false);
@@ -524,7 +523,7 @@ function ActiveScheduleManager({ schedule, tasks, allowance, todayDate, loading,
         : mode === 'reschedule'
           ? 'Task rescheduled from the next IST date.'
           : 'Task updated for future dates. Existing and current-day snapshots remain unchanged.');
-      await onRefresh();
+      void onRefresh({ silent: true });
     } catch (requestError) {
       const message = requestError.message || 'The Task change could not be saved.';
       setChangeError(message);
