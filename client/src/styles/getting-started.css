@@ -76,6 +76,53 @@
 
 @keyframes getting-started-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
+@media (max-width: 1023px) {
+  .getting-started { min-height: calc(100svh - 170px); }
+  .getting-started__card { min-height: 0; padding: 36px; }
+  .getting-started--rules .getting-started__content { grid-template-columns: 1fr; justify-items: start; gap: 24px; }
+  .getting-started--rules .getting-started__copy { width: 100%; }
+  .getting-started--rules .getting-started__rows { width: 100%; }
+}
+
+@media (max-width: 760px) {
+  .getting-started { width: calc(100% + 28px); min-height: calc(100svh - 66px); margin: -22px -14px -38px; padding: 0; }
+  .getting-started__card { width: 100%; min-height: calc(100svh - 66px); align-content: stretch; gap: 20px; padding: 20px; border-inline: 0; border-radius: 0; }
+  .getting-started__counter { font-size: 12px; letter-spacing: .1em; }
+  .getting-started__content { align-content: start; gap: 18px; padding-block: 14px; }
+  .getting-started__icon { width: 76px; height: 76px; border-radius: 23px; }
+  .getting-started__icon .app-icon { width: 38px; height: 38px; }
+  .getting-started__copy { width: 100%; gap: 14px; }
+  .getting-started__copy h1,
+  .getting-started--simple .getting-started__copy h1 { max-width: 100%; font-size: clamp(1.9rem, 8vw, 2.4rem); }
+  .getting-started__copy > p,
+  .getting-started--simple .getting-started__copy > p { max-width: 42ch; font-size: 17px; }
+  .getting-started--rules .getting-started__content { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 18px; }
+  .getting-started--rules .getting-started__icon { width: 72px; height: 72px; }
+  .getting-started--rules .getting-started__icon .app-icon { width: 34px; height: 34px; }
+  .getting-started--rules .getting-started__copy { justify-items: start; text-align: left; }
+  .getting-started--rules .getting-started__copy h1 { font-size: clamp(1.8rem, 7vw, 2.2rem); }
+  .getting-started--rules .getting-started__copy > p { font-size: 16px; }
+  .getting-started__rows { gap: 9px; }
+  .getting-started__row { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px; }
+  .getting-started__row > span { min-height: 36px; justify-self: start; padding-inline: 12px; }
+  .getting-started__row p { font-size: 14px; }
+  .getting-started__quote { padding: 18px; font-size: 1.6rem; }
+  .getting-started__start { width: 100%; min-height: 48px; }
+  .getting-started__bottomline { display: grid; gap: 10px; }
+  .getting-started__dots { justify-content: center; margin: 0; }
+  .getting-started__dots button { width: 28px; flex-basis: 28px; }
+  .getting-started__controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .getting-started__controls :is(button, a) { width: 100%; min-height: 48px; justify-content: center; }
+  .getting-started__hint { margin: 0; text-align: center; }
+}
+
+@media (max-width: 390px) {
+  .getting-started__card { padding: 18px; }
+  .getting-started__topline { gap: 6px; }
+  .getting-started__skip { padding-inline: 4px; font-size: 13px; }
+  .getting-started__dots button { width: 25px; flex-basis: 25px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .getting-started *, .getting-started *::before, .getting-started *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
