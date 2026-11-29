@@ -35,6 +35,7 @@ const routeLoaders = {
   publicMemberProfile: () => import('./pages/app/PublicMemberProfilePage.jsx'),
   leaderboard: () => import('./pages/app/LeaderboardPage.jsx'),
   createTasks: () => import('./pages/app/CreateTaskSchedulePage.jsx'),
+  gettingStarted: () => import('./pages/app/GettingStartedPage.jsx'),
   monthlyAnalysis: () => import('./pages/app/MonthlyAnalysisPage.jsx'),
   notifications: () => import('./pages/app/NotificationsPage.jsx'),
   appPlaceholder: () => import('./pages/app/AppPlaceholderPage.jsx'),
@@ -62,6 +63,7 @@ const ProfilePage = lazy(routeLoaders.profile);
 const PublicMemberProfilePage = lazy(routeLoaders.publicMemberProfile);
 const LeaderboardPage = lazy(routeLoaders.leaderboard);
 const CreateTaskSchedulePage = lazy(routeLoaders.createTasks);
+const GettingStartedPage = lazy(routeLoaders.gettingStarted);
 const MonthlyAnalysisPage = lazy(routeLoaders.monthlyAnalysis);
 const NotificationsPage = lazy(routeLoaders.notifications);
 const AppPlaceholderPage = lazy(routeLoaders.appPlaceholder);
@@ -75,6 +77,7 @@ function getRouteLoaders(pathname) {
   if (pathname === '/app/profile') return [routeLoaders.appShell, routeLoaders.profile];
   if (/^\/app\/profile\/[^/]+\/?$/.test(pathname)) return [routeLoaders.appShell, routeLoaders.publicMemberProfile];
   if (pathname === '/app/tasks/create') return [routeLoaders.appShell, routeLoaders.createTasks];
+  if (pathname === '/app/getting-started') return [routeLoaders.appShell, routeLoaders.gettingStarted];
   if (pathname === '/app/monthly-analysis') return [routeLoaders.appShell, routeLoaders.monthlyAnalysis];
   if (pathname === '/app/notifications') return [routeLoaders.appShell, routeLoaders.notifications];
   if (pathname === '/app/leaderboard') return [routeLoaders.appShell, routeLoaders.leaderboard];
@@ -104,6 +107,7 @@ function getLoadingVariant(pathname) {
   if (pathname.startsWith('/app/discipline')) return 'discipline';
   if (pathname.startsWith('/app/profile')) return 'profile';
   if (pathname.startsWith('/app/settings')) return 'settings';
+  if (pathname.startsWith('/app/getting-started')) return 'page';
   if (pathname.startsWith('/app/monthly-analysis')) return 'monthly';
   if (pathname.startsWith('/app/notifications')) return 'notifications';
   if (pathname.startsWith('/app/leaderboard')) return 'table';
@@ -244,7 +248,8 @@ export default function App() {
           <Route path="monthly-analysis" element={<RouteView><MonthlyAnalysisPage /></RouteView>} />
           <Route path="notifications" element={<RouteView><NotificationsPage /></RouteView>} />
           <Route path="tasks/create" element={<RouteView><CreateTaskSchedulePage /></RouteView>} />
-          {applicationNavigationItems.filter((item) => !['dashboard', 'tasks', 'recovery-quests', 'discipline', 'profile', 'leaderboard', 'monthly-analysis', 'settings', 'notifications'].includes(item.id)).map((item) => (
+          <Route path="getting-started" element={<RouteView><GettingStartedPage /></RouteView>} />
+          {applicationNavigationItems.filter((item) => !['dashboard', 'tasks', 'recovery-quests', 'discipline', 'profile', 'leaderboard', 'monthly-analysis', 'settings', 'notifications', 'getting-started'].includes(item.id)).map((item) => (
             <Route key={item.id} path={item.path.replace('/app/', '')} element={<RouteView><AppPlaceholderPage /></RouteView>} />
           ))}
           </Route>

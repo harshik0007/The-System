@@ -1,0 +1,81 @@
+.getting-started {
+  display: grid;
+  min-height: max(680px, calc(100svh - 190px));
+  place-items: center;
+  padding: 24px 0;
+}
+
+.getting-started__card {
+  display: grid;
+  width: min(1040px, 100%);
+  min-height: 620px;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 28px;
+  padding: 48px;
+  border: 1px solid var(--silver-border);
+  border-radius: 24px;
+  background: var(--surface-card);
+  box-shadow: var(--silver-shadow-card);
+}
+
+.getting-started__topline,
+.getting-started__bottomline { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 20px; }
+.getting-started__counter { margin: 0; color: var(--silver-indigo); font-size: 14px; font-weight: 700; letter-spacing: .12em; }
+.getting-started__skip { display: inline-flex; min-height: 44px; align-items: center; padding: 0 8px; color: var(--color-muted); font-size: 14px; font-weight: 600; text-decoration: none; }
+.getting-started__skip:hover { color: var(--silver-indigo-hover); text-decoration: underline; text-underline-offset: 4px; }
+
+.getting-started__content {
+  display: grid;
+  min-width: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 22px;
+  animation: getting-started-fade-in 200ms ease-out both;
+}
+.getting-started__icon { display: grid; width: 112px; height: 112px; place-items: center; border: 1px solid var(--border-interactive); border-radius: 32px; background: var(--surface-selected); color: var(--silver-indigo); box-shadow: 0 14px 34px color-mix(in srgb, var(--silver-indigo) 12%, transparent); }
+.getting-started__icon .app-icon { width: 54px; height: 54px; stroke-width: 1.5; }
+.getting-started__copy { display: grid; min-width: 0; justify-items: center; gap: 18px; text-align: center; }
+.getting-started__copy h1 { max-width: 22ch; margin: 0; color: var(--color-text); font-size: clamp(2.25rem, 4vw, 2.75rem); line-height: 1.12; letter-spacing: -.045em; }
+.getting-started__copy h1:focus { outline: 0; }
+.getting-started__copy > p { max-width: 38ch; margin: 0; color: var(--color-muted); font-size: 20px; line-height: 1.5; }
+.getting-started__copy .getting-started__note { max-width: 42ch; color: var(--color-muted); font-size: 14px; line-height: 1.5; }
+.getting-started__quote { width: min(100%, 760px); margin: 0; padding: 22px 28px; border-radius: 16px; background: var(--silver-indigo-soft); color: var(--silver-indigo-hover); font-size: clamp(1.75rem, 3.6vw, 2.25rem); font-weight: 750; line-height: 1.25; }
+
+.getting-started--simple .getting-started__copy { max-width: 720px; }
+.getting-started--simple .getting-started__copy h1 { font-size: clamp(2.5rem, 5vw, 2.9rem); }
+.getting-started--simple .getting-started__copy > p { font-size: 22px; }
+
+.getting-started--rules .getting-started__content { grid-template-columns: minmax(0, .4fr) minmax(0, .6fr); align-items: center; justify-items: stretch; gap: 40px; }
+.getting-started--rules .getting-started__icon { width: 104px; height: 104px; }
+.getting-started--rules .getting-started__icon .app-icon { width: 48px; height: 48px; }
+.getting-started--rules .getting-started__copy { justify-items: start; text-align: left; }
+.getting-started--rules .getting-started__copy h1 { max-width: 16ch; font-size: clamp(2rem, 3vw, 2.5rem); }
+.getting-started--rules .getting-started__copy > p { max-width: 36ch; font-size: 18px; }
+.getting-started__rows { display: grid; width: 100%; gap: 12px; }
+.getting-started__row { display: grid; min-width: 0; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 16px; padding: 14px; border: 1px solid var(--silver-border); border-radius: 14px; background: var(--silver-surface-soft); }
+.getting-started__row > span { display: flex; min-height: 42px; align-items: center; justify-content: center; padding: 7px 10px; border-radius: 9px; background: var(--silver-indigo); color: var(--silver-surface); font-size: 14px; font-weight: 700; line-height: 1.25; text-align: center; }
+.getting-started__row p { margin: 0; color: var(--color-text); font-size: 16px; line-height: 1.5; }
+.getting-started__invite { display: inline-flex; min-height: 46px; align-items: center; gap: 9px; padding: 0 16px; border: 1px solid var(--border-interactive); border-radius: 11px; background: var(--surface-card); color: var(--silver-indigo-hover); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.getting-started__invite .app-icon { width: 18px; height: 18px; }
+
+.getting-started--finish .getting-started__content { align-content: center; }
+.getting-started__start { display: inline-flex; width: min(360px, 100%); min-height: 54px; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; padding: 0 24px; border: 1px solid var(--silver-indigo); border-radius: 12px; background: var(--button-primary-bg); color: var(--button-primary-text); font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: var(--silver-shadow-card); transition: background var(--motion-fast), transform var(--motion-fast), box-shadow var(--motion-fast); }
+.getting-started__start:hover { transform: translateY(-2px); background: var(--button-primary-hover); box-shadow: var(--silver-shadow-popover); }
+.getting-started__start .app-icon { width: 18px; height: 18px; }
+
+.getting-started__dots { display: flex; align-items: center; margin-left: -8px; }
+.getting-started__dots button { display: grid; width: 36px; height: 44px; flex: 0 0 36px; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+.getting-started__dots button::before { width: 10px; height: 10px; border: 1px solid var(--silver-muted); border-radius: 50%; background: var(--surface-card); content: ''; transition: width var(--motion-fast), border-radius var(--motion-fast), background var(--motion-fast), border-color var(--motion-fast); }
+.getting-started__dots button.is-active::before { width: 25px; border-color: var(--silver-indigo); border-radius: 99px; background: var(--silver-indigo); }
+.getting-started__controls { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.getting-started__controls :is(button, a) { min-height: 48px; }
+.getting-started__controls .app-icon { width: 18px; height: 18px; }
+.getting-started__controls .app-button--primary { display: inline-flex; align-items: center; gap: 10px; }
+.getting-started__hint { margin: -12px 0 0; color: var(--color-muted); font-size: 12px; line-height: 1.4; text-align: right; }
+.getting-started :is(a, button):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+
+@keyframes getting-started-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .getting-started *, .getting-started *::before, .getting-started *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
