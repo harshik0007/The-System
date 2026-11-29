@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AppIcon from '../app/AppIcon.jsx';
+import { DAILY_TASK_MINIMUM } from '../../utils/taskScheduleBuilder.js';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const LABELS = { edit: 'Edit Task', reschedule: 'Reschedule Task', delete: 'Delete Task' };
@@ -23,7 +24,7 @@ function dayCounts(tasks, task, assignedDays, cycleLength, deleting) {
     const count = tasks.filter((item) => item.status === 'active' && item.cycleDays.includes(dayNumber)).length
       - Number(task.cycleDays.includes(dayNumber))
       + Number(!deleting && assignedDays.includes(dayNumber));
-    return { dayNumber, count, valid: count >= 7 };
+    return { dayNumber, count, valid: count >= DAILY_TASK_MINIMUM };
   });
 }
 
@@ -61,9 +62,9 @@ export default function TaskChangeDialog({ task, mode, cycleLength, tasks = [], 
   if (draft && mode === 'reschedule') {
     if (!draft.cycleDays.length) issues.push('Assign this Task to at least one cycle day.');
     if (JSON.stringify([...draft.cycleDays].sort()) === JSON.stringify([...current.cycleDays].sort())) issues.push('Choose at least one different cycle day.');
-    if (counts.some((day) => !day.valid)) issues.push('Every cycle day must retain at least seven active Tasks.');
+    if (counts.some((day) => !day.valid)) issues.push(`Every cycle day must retain at least ${DAILY_TASK_MINIMUM} active Tasks.`);
   }
-  if (draft && mode === 'delete' && counts.some((day) => !day.valid)) issues.push('Deleting this Task would leave a cycle day below seven active Tasks.');
+  if (draft && mode === 'delete' && counts.some((day) => !day.valid)) issues.push(`Deleting this Task would leave a cycle day below ${DAILY_TASK_MINIMUM} active Tasks.`);
 
   const update = (field, value) => setDraft((valueNow) => ({ ...valueNow, [field]: value }));
   const toggleDay = (dayNumber) => setDraft((valueNow) => ({
@@ -101,7 +102,7 @@ export default function TaskChangeDialog({ task, mode, cycleLength, tasks = [], 
           <div className="task-change-dialog__replacing"><span>TASK TO DELETE</span><strong>{current.name}</strong></div>
           <aside className="task-change-delete-notice" role="note"><strong>DELETE TASK NOTICE</strong><p>This Task will be removed from future scheduling. If it is already scheduled today, it will remain available to complete today. Today's Task count and XP calculation will remain unchanged. This action consumes one weekly Task change.</p><small>Deletion stays pending until the next scheduled occurrence for {current.cycleDays.map((day) => labelForDay(day, cycleLength)).join(', ')}.</small></aside>
           <div className="task-change-allowance-summary"><div><span>ALLOWANCE BEFORE</span><strong>{allowance.used} / {allowance.maximum} used · {allowance.remaining} remaining</strong></div><div><span>ALLOWANCE AFTER</span><strong>{allowance.used + 1} / {allowance.maximum} used · {Math.max(0, allowance.remaining - 1)} remaining</strong></div></div>
-          {issues.length > 0 && <div className="task-change-validation" role="alert"><strong>Task cannot be deleted</strong><ul>{counts.filter((day) => !day.valid).map((day) => <li key={day.dayNumber}>Cycle Day {String(day.dayNumber).padStart(2, '0')} would have {day.count} active Tasks; at least 7 are required.</li>)}</ul></div>}
+          {issues.length > 0 && <div className="task-change-validation" role="alert"><strong>Task cannot be deleted</strong><ul>{counts.filter((day) => !day.valid).map((day) => <li key={day.dayNumber}>Cycle Day {String(day.dayNumber).padStart(2, '0')} would have {day.count} active Tasks; at least {DAILY_TASK_MINIMUM} are required.</li>)}</ul></div>}
           {!canModify && <p className="task-change-validation" role="alert">No weekly Task changes remain. The allowance resets Monday in IST.</p>}
           {error && <p className="task-change-validation" role="alert">{error}</p>}
           <footer><button type="button" className="task-change-button task-change-button--quiet" onClick={onClose}>Cancel</button><button type="button" className="task-change-button task-change-button--primary task-change-button--destructive" onClick={finish} disabled={!canModify || issues.length > 0 || saving}>{saving ? 'Deleting…' : 'Delete Task'} <span aria-hidden="true">✓</span></button></footer>
@@ -117,7 +118,7 @@ export default function TaskChangeDialog({ task, mode, cycleLength, tasks = [], 
           {mode === 'reschedule' && <fieldset className="task-change-days"><legend>Choose the new cycle-day assignments <span>Choose one or more</span></legend><div>
             {Array.from({ length: cycleLength }, (_, index) => index + 1).map((day) => <label className={draft.cycleDays.includes(day) ? 'is-selected' : ''} key={day}><input type="checkbox" checked={draft.cycleDays.includes(day)} onChange={() => toggleDay(day)} /><span>{cycleLength === 7 ? WEEKDAYS[day - 1].slice(0, 3) : 'Day ' + day}</span></label>)}
           </div></fieldset>}
-          {(attempted && issues.length > 0 || counts.some((day) => !day.valid)) && <div className="task-change-validation" role="alert"><strong>Change needs attention</strong><ul>{issues.map((issue) => <li key={issue}>{issue}</li>)}{counts.filter((day) => !day.valid).map((day) => <li key={day.dayNumber}>Cycle Day {String(day.dayNumber).padStart(2, '0')} would have {day.count} Tasks; at least 7 are required.</li>)}</ul></div>}
+          {(attempted && issues.length > 0 || counts.some((day) => !day.valid)) && <div className="task-change-validation" role="alert"><strong>Change needs attention</strong><ul>{issues.map((issue) => <li key={issue}>{issue}</li>)}{counts.filter((day) => !day.valid).map((day) => <li key={day.dayNumber}>Cycle Day {String(day.dayNumber).padStart(2, '0')} would have {day.count} Tasks; at least {DAILY_TASK_MINIMUM} are required.</li>)}</ul></div>}
           {!canModify && <p className="task-change-validation" role="alert">No weekly Task changes remain. The allowance resets Monday in IST.</p>}
           {error && <p className="task-change-validation" role="alert">{error}</p>}
           <p className="task-change-history-note"><AppIcon name="shield" />This update applies from the next IST date. Existing and current-day occurrence snapshots keep their original Task and Forfeit details.</p>
@@ -127,7 +128,7 @@ export default function TaskChangeDialog({ task, mode, cycleLength, tasks = [], 
           {mode === 'edit' ? <div className="task-change-comparison"><div className="task-change-comparison__labels"><span>CURRENT</span><span>PROPOSED</span></div>
             {[['Task name', current.name, draft.name], ['Description', current.description || 'Not provided', draft.description || 'Not provided'], ['Forfeit title', current.actionTitle, draft.actionTitle], ['Forfeit description', current.actionDescription, draft.actionDescription]].map(([label, before, after]) => <div className="task-change-comparison__row" key={label}><strong>{label}</strong><div><span>{before || 'Not provided'}</span><span>{after || 'Not provided'}</span></div></div>)}
           </div> : <div className="task-change-comparison"><div className="task-change-comparison__labels"><span>CURRENT CYCLE DAYS</span><span>NEW CYCLE DAYS</span></div><div className="task-change-comparison__row"><strong>Schedule</strong><div><span>{current.cycleDays.map((day) => labelForDay(day, cycleLength)).join(', ')}</span><span>{draft.cycleDays.map((day) => labelForDay(day, cycleLength)).join(', ')}</span></div></div></div>}
-          <div className="task-change-result"><p className="app-eyebrow">RESULTING DAILY TASK COUNTS</p><div>{counts.map((day) => <span className={day.valid ? '' : 'is-invalid'} key={day.dayNumber}>Day {String(day.dayNumber).padStart(2, '0')} <b>{day.count}/7+</b></span>)}</div></div>
+          <div className="task-change-result"><p className="app-eyebrow">RESULTING DAILY TASK COUNTS</p><div>{counts.map((day) => <span className={day.valid ? '' : 'is-invalid'} key={day.dayNumber}>Day {String(day.dayNumber).padStart(2, '0')} <b>{day.count}/{DAILY_TASK_MINIMUM}+</b></span>)}</div></div>
           <div className="task-change-allowance-summary"><div><span>ALLOWANCE BEFORE</span><strong>{allowance.used} / {allowance.maximum} used · {allowance.remaining} remaining</strong></div><div><span>ALLOWANCE AFTER</span><strong>{allowance.used + 1} / {allowance.maximum} used · {Math.max(0, allowance.remaining - 1)} remaining</strong></div></div>
           <p className="task-change-confirm-copy">This change uses one weekly change for this Task. It applies to future occurrences; historical and current-day snapshots remain unchanged.</p>
           {!canModify && <p className="task-change-validation" role="alert">No weekly Task changes remain. The allowance resets Monday in IST.</p>}

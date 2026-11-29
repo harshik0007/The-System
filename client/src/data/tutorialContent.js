@@ -20,7 +20,7 @@ export const tutorialContent = [
     icon: 'clipboardCheck',
     layout: 'simple',
     title: 'Plan your day',
-    body: 'Choose 7 small Tasks you can finish today.',
+    body: 'Choose at least 4 small Tasks you can finish today.',
   },
   {
     icon: 'xpProgress',

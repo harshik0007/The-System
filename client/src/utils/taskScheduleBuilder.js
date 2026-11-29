@@ -1,4 +1,5 @@
 export const CYCLE_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+export const DAILY_TASK_MINIMUM = 4;
 
 export function getIstDateKey(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
@@ -44,12 +45,12 @@ export function getScheduleValidation(cycleLength, startDate, tasks) {
   const dayCounts = Array.from({ length: cycleLength || 0 }, (_, index) => {
     const dayNumber = index + 1;
     const count = getScheduledTasksForDay(tasks, dayNumber).length;
-    return { dayNumber, count, remaining: Math.max(0, 7 - count), valid: count >= 7 };
+    return { dayNumber, count, remaining: Math.max(0, DAILY_TASK_MINIMUM - count), valid: count >= DAILY_TASK_MINIMUM };
   });
 
   for (const day of dayCounts) {
     if (!day.valid) {
-      issues.push({ type: 'day', dayNumber: day.dayNumber, message: `Day ${String(day.dayNumber).padStart(2, '0')} needs ${day.remaining} more ${day.remaining === 1 ? 'Task' : 'Tasks'} (minimum 7).` });
+      issues.push({ type: 'day', dayNumber: day.dayNumber, message: `Day ${String(day.dayNumber).padStart(2, '0')} needs ${day.remaining} more ${day.remaining === 1 ? 'Task' : 'Tasks'} (minimum ${DAILY_TASK_MINIMUM}).` });
     }
   }
 

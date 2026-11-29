@@ -36,16 +36,16 @@ test('editing fields consumes one change and cannot alter cycle-day assignments'
   assert.throws(() => validateTaskEditRequest({ currentTask: current, patch: { cycleDays: [2] } }), /Task edit fields/);
 });
 
-test('rescheduling accepts assignments that preserve seven Tasks and rejects a short cycle day', () => {
+test('rescheduling accepts assignments that preserve four Tasks and rejects a short cycle day', () => {
   const current = task('moving', [1]);
   const validOthers = [
-    ...Array.from({ length: 7 }, (_, index) => task('a' + index, [1])),
-    ...Array.from({ length: 7 }, (_, index) => task('b' + index, [2])),
+    ...Array.from({ length: 4 }, (_, index) => task('a' + index, [1])),
+    ...Array.from({ length: 4 }, (_, index) => task('b' + index, [2])),
   ];
   const moved = validateTaskRescheduleRequest({ currentTask: current, patch: { cycleDays: [2] }, cycleLength: 2, activeTasks: [current, ...validOthers] });
   assert.deepEqual(moved.cycleDays, [2]);
 
-  const insufficientOthers = validOthers.filter((item) => !String(item._id).startsWith('a')).concat(validOthers.filter((item) => String(item._id).startsWith('a')).slice(0, 6));
+  const insufficientOthers = validOthers.filter((item) => !String(item._id).startsWith('a')).concat(validOthers.filter((item) => String(item._id).startsWith('a')).slice(0, 3));
   assert.throws(
     () => validateTaskRescheduleRequest({ currentTask: current, patch: { cycleDays: [2] }, cycleLength: 2, activeTasks: [current, ...insufficientOthers] }),
     (error) => error.details.some((issue) => issue.code === 'MINIMUM_TASK_COUNT_NOT_MET'),

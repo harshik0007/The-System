@@ -177,7 +177,7 @@ export default function DailyTasksPage() {
       </div>}
 
       {!schedule && !loading && !error && <section className="app-panel daily-task-empty daily-task-reveal" aria-labelledby="daily-task-empty-title">
-        <p className="app-eyebrow">YOUR FIRST STEP</p><h2 id="daily-task-empty-title">Set up your 7 daily Tasks (about 2 minutes)</h2><p>Choose a starter plan or add your own Tasks. You can edit your plan later.</p><Link className="button button--primary" to="/app/tasks/create">Set up my daily Tasks <span aria-hidden="true">↗</span></Link>
+        <p className="app-eyebrow">YOUR FIRST STEP</p><h2 id="daily-task-empty-title">Set up at least 4 daily Tasks (about 2 minutes)</h2><p>Choose a starter plan or add your own Tasks. You can edit your plan later.</p><Link className="button button--primary" to="/app/tasks/create">Set up my daily Tasks <span aria-hidden="true">↗</span></Link>
       </section>}
 
       {schedule && <section className="daily-task-list-section" aria-labelledby="daily-task-list-title">

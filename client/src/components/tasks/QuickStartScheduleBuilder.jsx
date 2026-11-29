@@ -5,7 +5,7 @@ import { TermText } from '../app/Term.jsx';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { useFlashMessages } from '../../context/FlashMessageContext.jsx';
 import { createIdempotencyKey, taskApi } from '../../services/taskApi.js';
-import { getScheduleValidation } from '../../utils/taskScheduleBuilder.js';
+import { DAILY_TASK_MINIMUM, getScheduleValidation } from '../../utils/taskScheduleBuilder.js';
 import { updateFirstRunProgress } from '../../utils/firstRunProgress.js';
 import '../../styles/quick-start.css';
 import '../../styles/first-run-help.css';
@@ -16,10 +16,10 @@ const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 const FORFEIT_CHOICES = ['20 squats', '10-minute walk', 'Tidy up for 5 minutes', 'Write a 5-line reflection', 'No phone for 1 hour'];
 
 const STARTER_PACKS = [
-  { name: 'Student', icon: 'analysis', tasks: ['Study 1 hour (no phone)', "Revise yesterday's notes", 'Solve 2 practice problems', 'Read 10 pages', 'Exercise 20 minutes', 'Plan tomorrow (5 min)', 'Sleep before 11 PM'] },
-  { name: 'Fitness', icon: 'activity', tasks: ['Workout 30 minutes', 'Walk 20 minutes', 'Drink 2 liters of water', 'Stretch 10 minutes', 'No sugary drinks', 'Eat one home-cooked meal', 'Sleep 7+ hours'] },
-  { name: 'Coder', icon: 'goals', tasks: ['Code for 1 hour', 'Solve 1 DSA problem', 'Read docs for 30 minutes', "Revise yesterday's code", 'Write 5 lines on what I learned', 'Exercise 15 minutes', "Plan tomorrow's tasks"] },
-  { name: 'Balanced', icon: 'spark', tasks: ['Finish morning routine', 'Deep work 45 minutes', 'Exercise 20 minutes', 'Read 10 pages', 'Tidy up for 10 minutes', 'Message a friend or family member', 'Plan tomorrow'] },
+  { name: 'Student', icon: 'analysis', tasks: ['Study 1 hour (no phone)', "Revise yesterday's notes", 'Solve 2 practice problems', 'Read 10 pages'] },
+  { name: 'Fitness', icon: 'activity', tasks: ['Workout 30 minutes', 'Walk 20 minutes', 'Drink 2 liters of water', 'Stretch 10 minutes'] },
+  { name: 'Coder', icon: 'goals', tasks: ['Code for 1 hour', 'Solve 1 DSA problem', 'Read docs for 30 minutes', "Revise yesterday's code"] },
+  { name: 'Balanced', icon: 'spark', tasks: ['Finish morning routine', 'Deep work 45 minutes', 'Exercise 20 minutes', 'Read 10 pages'] },
 ];
 
 const makeTask = (name = '') => ({
@@ -130,12 +130,12 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
   const validation = useMemo(() => getScheduleValidation(7, '', tasks), [tasks]);
 
   const filledCount = tasks.filter((task) => task.name.trim()).length;
-  const completion = Math.min(100, Math.round((filledCount / 7) * 100));
-  const taskNamesValid = tasks.length >= 7 && tasks.every((task) => task.name.trim() && task.cycleDays.length > 0);
+  const completion = Math.min(100, Math.round((filledCount / DAILY_TASK_MINIMUM) * 100));
+  const taskNamesValid = tasks.length >= DAILY_TASK_MINIMUM && tasks.every((task) => task.name.trim() && task.cycleDays.length > 0);
   const daysValid = validation.dayCounts.length === 7 && validation.dayCounts.every((day) => day.valid);
   const taskStepValid = taskNamesValid && daysValid;
   const forfeitIssues = validation.issues.filter((issue) => issue.type === 'action');
-  const forfeitStepValid = tasks.length >= 7 && forfeitIssues.length === 0;
+  const forfeitStepValid = tasks.length >= DAILY_TASK_MINIMUM && forfeitIssues.length === 0;
   const cycleDays = validation.dayCounts;
 
   const updateTask = (taskId, updates) => setTasks((current) => current.map((task) => task.id === taskId ? { ...task, ...updates } : task));
@@ -278,10 +278,10 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
     </nav>
 
     {step === 1 && <section className="quick-start-card" aria-labelledby="quick-start-screen-title">
-      <ScreenHeading step="1" title="What will you do every day?" description="Pick 7 small Tasks. You can change them anytime." />
+      <ScreenHeading step="1" title="What will you do every day?" description={`Pick ${DAILY_TASK_MINIMUM} small Tasks. You can add more or change them anytime.`} />
       <div className="quick-start-starter-packs" role="group" aria-label="Starter Task packs">
         {STARTER_PACKS.map((pack) => <button type="button" key={pack.name} className={`quick-start-pack${selectedPack === pack.name ? ' is-selected' : ''}`} aria-pressed={selectedPack === pack.name} onClick={() => usePack(pack)}>
-          <span className="quick-start-pack__icon"><AppIcon name={pack.icon} /></span><span><strong>{pack.name}</strong><small>7 ready-to-edit Tasks</small></span>
+          <span className="quick-start-pack__icon"><AppIcon name={pack.icon} /></span><span><strong>{pack.name}</strong><small>{DAILY_TASK_MINIMUM} ready-to-edit Tasks</small></span>
         </button>)}
       </div>
 
@@ -292,16 +292,16 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
 
       <div className="quick-start-task-list-heading">
         <div><h3>Your Tasks</h3><p>Every Task starts on all 7 days. Change its days only if needed.</p></div>
-        <div className="quick-start-count-ring" role="progressbar" aria-label="Tasks added" aria-valuemin={0} aria-valuemax={7} aria-valuenow={Math.min(filledCount, 7)} style={{ '--quick-start-progress': `${completion}%` }}><span>{filledCount >= 7 ? '7+' : filledCount}<small>/ 7</small></span></div>
+        <div className="quick-start-count-ring" role="progressbar" aria-label="Tasks added" aria-valuemin={0} aria-valuemax={DAILY_TASK_MINIMUM} aria-valuenow={Math.min(filledCount, DAILY_TASK_MINIMUM)} style={{ '--quick-start-progress': `${completion}%` }}><span>{filledCount}<small>/ {DAILY_TASK_MINIMUM}</small></span></div>
       </div>
-      <p className="quick-start-count-label">{filledCount >= 7 ? `${filledCount} Tasks added` : `${filledCount} of 7 Tasks`}</p>
+      <p className="quick-start-count-label">{filledCount >= DAILY_TASK_MINIMUM ? `${filledCount} Tasks added` : `${filledCount} of ${DAILY_TASK_MINIMUM} Tasks`}</p>
 
       {tasks.length > 0 && <ol className="quick-start-task-list">
         {tasks.map((task, index) => <TaskRow key={task.id} task={task} index={index} onChange={updateTask} onDelete={(taskId) => setTasks((current) => current.filter((item) => item.id !== taskId))} onToggleDays={toggleTaskDays} />)}
       </ol>}
 
       {tasks.length > 0 && <div className="quick-start-day-validation" aria-live="polite">
-        {cycleDays.filter((day) => !day.valid).map((day) => <p key={day.dayNumber} role="status"><AppIcon name="activity" /><span><strong>{WEEKDAYS[day.dayNumber - 1]} needs 7 Tasks</strong> (it has {day.count}).</span><button className="quick-start-text-button" type="button" onClick={addBlankTask}>Add Task</button></p>)}
+        {cycleDays.filter((day) => !day.valid).map((day) => <p key={day.dayNumber} role="status"><AppIcon name="activity" /><span><strong>{WEEKDAYS[day.dayNumber - 1]} needs {DAILY_TASK_MINIMUM} Tasks</strong> (it has {day.count}).</span><button className="quick-start-text-button" type="button" onClick={addBlankTask}>Add Task</button></p>)}
         {tasks.some((task) => !task.name.trim()) && <p role="alert">Give every Task a name before continuing. Names can be up to 100 characters.</p>}
         {tasks.some((task) => task.name.trim() && task.cycleDays.length === 0) && <p role="alert">Choose at least one day for every Task.</p>}
       </div>}

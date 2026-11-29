@@ -7,7 +7,7 @@ import {
 
 export const MAX_OCCURRENCE_RANGE_DAYS = 90;
 export const WEEKLY_TASK_CHANGE_LIMIT = 3;
-export const DAILY_ORIGINAL_TASK_MINIMUM = 7;
+export const DAILY_ORIGINAL_TASK_MINIMUM = 4;
 
 export function getCycleAnchorDate(cycleLength, requestedAnchorDate, effectiveDate = getIstDateKey()) {
   if (!Number.isInteger(cycleLength) || cycleLength < 1 || cycleLength > 7) {

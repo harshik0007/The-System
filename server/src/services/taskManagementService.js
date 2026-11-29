@@ -124,7 +124,7 @@ function assertResultingScheduleValid(cycleLength, tasks) {
   if (!validation.valid) {
     const dayIssues = validation.issues.filter((issue) => issue.code === 'MINIMUM_TASK_COUNT_NOT_MET');
     const detail = dayIssues.map((issue) => `Cycle Day ${issue.cycleDay} must retain at least ${DAILY_ORIGINAL_TASK_MINIMUM} active Tasks.`).join(' ');
-    throw new ValidationError(detail || 'This change would leave a cycle day with fewer than seven active Tasks.', validation.issues);
+    throw new ValidationError(detail || `This change would leave a cycle day with fewer than ${DAILY_ORIGINAL_TASK_MINIMUM} active Tasks.`, validation.issues);
   }
 }
 

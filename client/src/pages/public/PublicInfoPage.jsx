@@ -12,7 +12,7 @@ import { TermText } from '../../components/app/Term.jsx';
 import '../../styles/rules-quick-start.css';
 
 const featureItems = [
-  ['Daily Task schedule', 'Schedule at least 7 original Tasks for each cycle day in a repeating cycle of 1–7 days.'],
+  ['Daily Task schedule', 'Schedule at least 4 original Tasks for each cycle day in a repeating cycle of 1–7 days.'],
   ['Task change limit', 'New Tasks are free and start on the next IST date. Up to 3 existing Tasks may be edited, rescheduled or deleted each Monday–Sunday week in IST.'],
   ['Forfeits', 'Choose a distinct Forfeit for every Task.'],
   ['Missed Task Penalties', 'A missed Task activates its own associated Forfeit as a Missed Task Penalty.'],
@@ -33,7 +33,7 @@ const steps = [
   ['Understand the System', 'Review the Task schedule, Forfeits, 72-hour deadlines and Grace Point rules before you begin.'],
   ['Create an account', 'Account creation belongs to the separate authentication milestone; this guide does not activate an account.'],
   ['Choose your cycle', 'Set a repeating Task cycle from 1 to 7 days. A 7-day cycle follows Monday through Sunday; someone joining Wednesday enters Day 3.'],
-  ['Schedule your Tasks', 'Prepare at least seven original Tasks for each cycle day. All original Tasks scheduled that day have equal weight in completion percentage.'],
+  ['Schedule your Tasks', 'Prepare at least four original Tasks for each cycle day. All original Tasks scheduled that day have equal weight in completion percentage.'],
   ['Choose Forfeits', 'Assign a user-selected Forfeit to every Task.'],
   ['Review weekly changes', 'New Tasks are free. Editing, rescheduling or deleting an existing Task uses one of the three weekly changes per Task.'],
   ['Complete Tasks by the deadline', 'The daily deadline is midnight India Standard Time. Unfinished Tasks do not carry forward as ordinary Tasks.'],
@@ -55,7 +55,7 @@ const pages = {
 
 function HowContent() {
   const lifecycle = [
-    ['01', 'Follow your Task schedule', 'Complete 7 Tasks a day in a repeating 1–7-day cycle. The deadline is midnight IST.'],
+    ['01', 'Follow your Task schedule', 'Plan at least 4 Tasks for every day in a repeating 1–7-day cycle. The deadline is midnight IST.'],
     ['02', 'Choose Forfeits', 'Every Task has its own user-selected Forfeit.'],
     ['03', 'Make weekly changes carefully', 'New Tasks are free. Up to 3 existing Tasks may be edited, rescheduled or deleted each Monday–Sunday week in IST.'],
     ['04', 'Complete each Task', 'Unfinished Tasks do not carry forward as ordinary Tasks.'],
@@ -78,7 +78,7 @@ function RulesContent() {
     {
       id: 'sixty-second-essentials', title: 'The essentials',
       content: <ol>
-        <li><TermText>Plan: pick at least 7 Tasks for your day. Finish them before 12:00 AM India time (IST).</TermText></li>
+        <li><TermText>Plan: pick at least 4 Tasks for your day. Finish them before 12:00 AM India time (IST).</TermText></li>
         <li><TermText>Complete at least 5 of them and the day counts. Counted days build your Streak and earn Discipline Points.</TermText></li>
         <li><TermText>Every Task you finish earns XP. XP raises your Level. Levels unlock 7 Ranks, from Origin up to Continuum.</TermText></li>
         <li><TermText>Miss a Task? The Forfeit you chose becomes a Missed Task Penalty. You have 72 hours to do it.</TermText></li>
@@ -91,7 +91,7 @@ function RulesContent() {
       content: <ul>
         <li>Your Tasks for today are on the Tasks page. Tap Complete when you finish one.</li>
         <li><TermText>The deadline for everything is midnight IST. Unfinished Tasks don't carry over.</TermText></li>
-        <li>Each Task counts equally. Finish 3 of 7 and your day is about 43% complete.</li>
+        <li>Each scheduled Task counts equally toward your daily completion percentage.</li>
         <li>You can add a note to a Task, but it's optional. Nothing is checked or uploaded.</li>
         <li><TermText>Missed Task Penalties don't count toward your 5 Tasks for the day.</TermText></li>
       </ul>,
@@ -178,7 +178,7 @@ function RanksContent() {
 }
 
 function GettingStartedContent() {
-  return <><ContentSection title="Your first cycle"><InfoGrid items={steps} columns={2} /></ContentSection><ContentSection title="Before you begin"><div className="public-notice"><strong>Know the current limits.</strong><p>Schedule at least seven equally weighted Tasks per cycle day. The deadline is midnight IST. You can make up to 3 changes to existing Tasks per Monday–Sunday calendar week; new Tasks are free. Each Task needs its own Forfeit. A missed Task activates a 3-day Missed Task Penalty. Grace Points start at 3; exhausting them triggers a Progression Reset that preserves your account.</p><ActionLink to="/rules" secondary>Read the complete rules</ActionLink></div></ContentSection></>;
+  return <><ContentSection title="Your first cycle"><InfoGrid items={steps} columns={2} /></ContentSection><ContentSection title="Before you begin"><div className="public-notice"><strong>Know the current limits.</strong><p>Schedule at least four equally weighted Tasks per cycle day. The deadline is midnight IST. You can make up to 3 changes to existing Tasks per Monday–Sunday calendar week; new Tasks are free. Each Task needs its own Forfeit. A missed Task activates a 3-day Missed Task Penalty. Grace Points start at 3; exhausting them triggers a Progression Reset that preserves your account.</p><ActionLink to="/rules" secondary>Read the complete rules</ActionLink></div></ContentSection></>;
 }
 
 function AboutContent() {

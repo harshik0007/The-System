@@ -97,9 +97,9 @@ test('Milestone 20 complete Task workflow uses the real API and isolated MongoDB
     const tooSmallSchedule = await api('/task-schedules', {
       method: 'POST',
       key: `invalid-schedule-${userId}`,
-      body: { cycleLength: 7, cycleAnchorDate: weekStart, tasks: Array.from({ length: 6 }, (_, index) => taskInput(`Invalid ${index + 1}`, allCycleDays)) },
+      body: { cycleLength: 7, cycleAnchorDate: weekStart, tasks: Array.from({ length: 3 }, (_, index) => taskInput(`Invalid ${index + 1}`, allCycleDays)) },
     });
-    assert.equal(tooSmallSchedule.status, 400, 'The API enforces the seven-original-Task minimum.');
+    assert.equal(tooSmallSchedule.status, 400, 'The API enforces the four-original-Task minimum.');
     assert.equal(await ProgressionRun.countDocuments({ userId, status: 'active' }), 0, 'Invalid schedule creation does not initialize a run.');
 
     const created = await api('/task-schedules', {

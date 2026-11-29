@@ -8,7 +8,7 @@ import QuickStartScheduleBuilder from '../../components/tasks/QuickStartSchedule
 import { useTaskBackend } from '../../context/TaskBackendContext.jsx';
 import { useFlashMessages } from '../../context/FlashMessageContext.jsx';
 import { createIdempotencyKey, taskApi } from '../../services/taskApi.js';
-import { createCycleDays, formatTaskDateKey, getScheduleValidation, getScheduledTasksForDay } from '../../utils/taskScheduleBuilder.js';
+import { createCycleDays, DAILY_TASK_MINIMUM, formatTaskDateKey, getScheduleValidation, getScheduledTasksForDay } from '../../utils/taskScheduleBuilder.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import '../../styles/task-creation.css';
 
@@ -64,7 +64,7 @@ function CycleSetup({ cycleLength, setCycleLength, startDate, setStartDate, cycl
 function TutorialStep() {
   const flow = [
     'Choose your cycle',
-    'Add at least 7 Tasks to every day',
+    `Add at least ${DAILY_TASK_MINIMUM} Tasks to every day`,
     'Choose a Forfeit for each Task',
     'Follow your schedule',
     'Complete normal Tasks and earn XP',
@@ -72,13 +72,13 @@ function TutorialStep() {
   ];
 
   return <section className="task-builder-panel task-builder-tutorial" aria-labelledby="schedule-tutorial-title">
-    <StepHeader eyebrow="STEP 01 · HOW THE SYSTEM WORKS" title="Build your daily plan" description="Choose a cycle and add at least seven small Tasks to each day." />
+    <StepHeader eyebrow="STEP 01 · HOW THE SYSTEM WORKS" title="Build your daily plan" description={`Choose a cycle and add at least ${DAILY_TASK_MINIMUM} small Tasks to each day.`} />
     <p className="task-builder-tutorial__intro">THE SYSTEM helps you plan your work, complete daily Tasks and improve over time. Create a schedule, follow it every day and build your progress.</p>
     <ol className="task-builder-tutorial__flow" aria-label="How progress works">
       {flow.map((item, index) => <li key={item}><span>{String(index + 1).padStart(2, '0')}</span><strong>{item}</strong></li>)}
     </ol>
     <div className="task-builder-tutorial__facts">
-      <article><strong>Every day needs 7 Tasks</strong><p>A 1-day cycle needs at least 7 Tasks. A 7-day cycle needs at least 49.</p></article>
+      <article><strong>Every day needs {DAILY_TASK_MINIMUM} Tasks</strong><p>A 1-day cycle needs at least {DAILY_TASK_MINIMUM} Tasks. A 7-day cycle needs at least {7 * DAILY_TASK_MINIMUM}.</p></article>
       <article><strong>Missed Tasks have consequences</strong><p>The linked Forfeit becomes active the next day and has a 72-hour window.</p></article>
       <article><strong>Build progress honestly</strong><p>Normal completed Tasks can earn XP. Forfeits do not earn XP. Your actual Rank and account settings control rewards.</p></article>
     </div>
@@ -168,7 +168,7 @@ function TaskDetailsStep({ tasks, setTasks, draft, setDraft, editingId, setEditi
           {tasks.length ? <ul className="task-builder-task-list">{tasks.map((task) => <li className="task-builder-task" key={task.id}>
             <div className="task-builder-task__copy"><strong>{task.name}</strong><p>{task.description || 'No description provided.'}</p><small>{task.cycleDays.length ? `Scheduled on ${task.cycleDays.map((day) => `Day ${String(day).padStart(2, '0')}`).join(', ')}` : 'Schedule not set yet'}</small></div>
             <div className="task-builder-task__controls"><button type="button" aria-label={`Edit ${task.name}`} onClick={() => editTask(task)}>Edit</button><button type="button" aria-label={`Remove ${task.name}`} onClick={() => { setTasks((current) => current.filter((item) => item.id !== task.id)); if (editingId === task.id) cancelEdit(); }}>Remove</button></div>
-          </li>)}</ul> : <div className="task-builder-empty"><span aria-hidden="true">＋</span><p>No Tasks added yet.</p><small>Add at least seven Tasks for every cycle day in Step 4.</small></div>}
+          </li>)}</ul> : <div className="task-builder-empty"><span aria-hidden="true">＋</span><p>No Tasks added yet.</p><small>Add at least {DAILY_TASK_MINIMUM} Tasks for every cycle day in Step 4.</small></div>}
           <p className="task-builder-footnote">Example: “Study Java for one hour.” Keep each Task focused on one clear action.</p>
         </div>
       </div>
@@ -189,16 +189,16 @@ function ScheduleAssignment({ cycleLength, cycleDays, tasks, setTasks, activeDay
   return <section className="task-builder-panel task-builder-panel--embedded" aria-labelledby="schedule-step-title">
     <div className="task-builder-schedule task-builder-schedule--assignment" aria-labelledby="schedule-step-title">
       <div className="task-builder-schedule__heading"><div><p className="app-eyebrow">DAY-BY-DAY PLAN</p><h3 id="schedule-step-title">Assign Tasks to each day</h3></div><span className="task-builder-total">{tasks.length} Tasks</span></div>
-      <div className="task-builder-day-tabs" role="tablist" aria-label="Choose a cycle day">{dayCounts.map((day) => <button role="tab" aria-selected={activeDay === day.dayNumber} className={activeDay === day.dayNumber ? 'is-active' : ''} key={day.dayNumber} type="button" onClick={() => setActiveDay(day.dayNumber)}><span>{cycleLength === 7 ? day.label.slice(0, 3) : `Day ${day.dayNumber}`}</span><small className={day.count >= 7 ? 'is-valid' : ''}>{day.count}/7+</small></button>)}</div>
+      <div className="task-builder-day-tabs" role="tablist" aria-label="Choose a cycle day">{dayCounts.map((day) => <button role="tab" aria-selected={activeDay === day.dayNumber} className={activeDay === day.dayNumber ? 'is-active' : ''} key={day.dayNumber} type="button" onClick={() => setActiveDay(day.dayNumber)}><span>{cycleLength === 7 ? day.label.slice(0, 3) : `Day ${day.dayNumber}`}</span><small className={day.count >= DAILY_TASK_MINIMUM ? 'is-valid' : ''}>{day.count}/{DAILY_TASK_MINIMUM}+</small></button>)}</div>
       {cycleLength ? <>
-        <div className={`task-builder-day-count${dayCounts[activeDay - 1]?.count >= 7 ? ' is-valid' : ' is-incomplete'}`}><strong>Day {String(activeDay).padStart(2, '0')} · {dayCounts[activeDay - 1]?.count} / 7 minimum</strong><span>{dayCounts[activeDay - 1]?.count >= 7 ? 'Minimum met' : `Add ${7 - dayCounts[activeDay - 1]?.count} more ${7 - dayCounts[activeDay - 1]?.count === 1 ? 'Task' : 'Tasks'} to complete this day.`}</span></div>
+        <div className={`task-builder-day-count${dayCounts[activeDay - 1]?.count >= DAILY_TASK_MINIMUM ? ' is-valid' : ' is-incomplete'}`}><strong>Day {String(activeDay).padStart(2, '0')} · {dayCounts[activeDay - 1]?.count} / {DAILY_TASK_MINIMUM} minimum</strong><span>{dayCounts[activeDay - 1]?.count >= DAILY_TASK_MINIMUM ? 'Minimum met' : `Add ${DAILY_TASK_MINIMUM - dayCounts[activeDay - 1]?.count} more ${DAILY_TASK_MINIMUM - dayCounts[activeDay - 1]?.count === 1 ? 'Task' : 'Tasks'} to complete this day.`}</span></div>
         {tasks.length ? <ul className="task-builder-task-list task-builder-task-list--assignment">{tasks.map((task) => {
           const checked = task.cycleDays.includes(activeDay);
           return <li className={`task-builder-task task-builder-task--assign${checked ? ' is-assigned' : ''}`} key={task.id}><label className="task-builder-assignment-check"><input type="checkbox" checked={checked} onChange={() => toggleTask(task.id)} /><span aria-hidden="true" /><span className="task-builder-task__copy"><strong>{task.name}</strong><small>{task.description || 'No description provided.'}</small></span></label><span className="task-builder-assignment-status">{checked ? 'On this day' : 'Not scheduled'}</span></li>;
         })}</ul> : <div className="task-builder-empty"><p>Add Tasks above to assign them to this day.</p></div>}
       </> : <div className="task-builder-empty"><p>Choose the cycle length above to start scheduling.</p></div>}
       {attempted && dayIssues.length > 0 && <div className="task-builder-validation" role="alert"><AppIcon name="clock" /><div><strong>Finish this schedule step</strong><ul>{dayIssues.map((issue, index) => <li key={`${issue.type}-${index}`}>{issue.message}</li>)}</ul></div></div>}
-      <p className="task-builder-footnote">Every cycle day needs at least 7 Tasks. There is no maximum. Task times are not supported; all scheduled Tasks share the 12:00 AM IST daily deadline.</p>
+      <p className="task-builder-footnote">Every cycle day needs at least {DAILY_TASK_MINIMUM} Tasks. There is no maximum. Task times are not supported; all scheduled Tasks share the 12:00 AM IST daily deadline.</p>
     </div>
   </section>;
 }
@@ -209,18 +209,18 @@ function ChooseCycleStep({ cycleLength, setCycleLength, startDate, setStartDate,
     <CycleSetup cycleLength={cycleLength} setCycleLength={setCycleLength} startDate={startDate} setStartDate={setStartDate} cycleDays={cycleDays} />
     <div className="task-builder-cycle-summary" aria-live="polite">
       <div><span>Your cycle</span><strong>{cycleLength ? `${cycleLength} ${cycleLength === 1 ? 'day' : 'days'}` : 'Choose a length'}</strong></div>
-      <div><span>Minimum Tasks</span><strong>{cycleLength ? cycleLength * 7 : '—'}</strong></div>
-      <div><span>Minimum each day</span><strong>7</strong></div>
+      <div><span>Minimum Tasks</span><strong>{cycleLength ? cycleLength * DAILY_TASK_MINIMUM : '—'}</strong></div>
+      <div><span>Minimum each day</span><strong>{DAILY_TASK_MINIMUM}</strong></div>
     </div>
-    <p className="task-builder-footnote">Every day needs at least 7 Tasks. Choose a cycle you can realistically follow.</p>
-    <div className="task-builder-cycle-table-wrap"><table className="task-builder-cycle-table"><caption>Minimum Tasks by cycle length</caption><thead><tr><th scope="col">Cycle</th><th scope="col">Minimum Tasks</th></tr></thead><tbody>{CYCLE_OPTIONS.map((days) => <tr key={days} className={cycleLength === days ? 'is-selected' : undefined}><th scope="row">{days} {days === 1 ? 'day' : 'days'}</th><td>{days * 7}</td></tr>)}</tbody></table></div>
+    <p className="task-builder-footnote">Every day needs at least {DAILY_TASK_MINIMUM} Tasks. Choose a cycle you can realistically follow.</p>
+    <div className="task-builder-cycle-table-wrap"><table className="task-builder-cycle-table"><caption>Minimum Tasks by cycle length</caption><thead><tr><th scope="col">Cycle</th><th scope="col">Minimum Tasks</th></tr></thead><tbody>{CYCLE_OPTIONS.map((days) => <tr key={days} className={cycleLength === days ? 'is-selected' : undefined}><th scope="row">{days} {days === 1 ? 'day' : 'days'}</th><td>{days * DAILY_TASK_MINIMUM}</td></tr>)}</tbody></table></div>
   </section>;
 }
 
 function DailyTasksStep({ cycleLength, cycleDays, tasks, setTasks, draft, setDraft, editingId, setEditingId, activeDay, setActiveDay, validation, attempted, setAttempted }) {
-  const minimum = cycleLength * 7;
+  const minimum = cycleLength * DAILY_TASK_MINIMUM;
   return <section className="task-builder-daily-step" aria-labelledby="daily-tasks-step-title">
-    <StepHeader eyebrow="STEP 04 · ADD TASKS FOR EACH DAY" title="Add your Tasks" description="Plan what you want to complete each day. Every day needs at least 7 Tasks." />
+    <StepHeader eyebrow="STEP 04 · ADD TASKS FOR EACH DAY" title="Add your Tasks" description={`Plan what you want to complete each day. Every day needs at least ${DAILY_TASK_MINIMUM} Tasks.`} />
     <div className="task-builder-cycle-summary" aria-label="Task count summary"><div><span>Cycle length</span><strong>{cycleLength} {cycleLength === 1 ? 'day' : 'days'}</strong></div><div><span>Total Tasks</span><strong>{tasks.length}</strong></div><div><span>Minimum required</span><strong>{minimum}</strong></div></div>
     <p className="task-builder-footnote">Task times are not supported. Every scheduled Task uses the shared 12:00 AM IST deadline.</p>
     <TaskDetailsStep tasks={tasks} setTasks={setTasks} draft={draft} setDraft={setDraft} editingId={editingId} setEditingId={setEditingId} attempted={attempted} setAttempted={setAttempted} compact />
@@ -270,14 +270,14 @@ function ScheduleReview({ cycleLength, cycleDays, startDate, tasks, validation, 
   return (
     <section className="task-builder-panel" aria-labelledby="schedule-review-title">
       <StepHeader eyebrow="STEP 06 · REVIEW & START" title="Review your complete schedule" description="Check every day, Task and Forfeit before creating your schedule." />
-      <div className="task-builder-rule-grid task-builder-rule-grid--summary"><article className="task-builder-rule-card"><p className="app-eyebrow">DAILY CYCLE</p><strong>{cycleLength || '—'} {cycleLength === 1 ? 'day' : 'days'}</strong><p>{cycleLength === 7 ? 'Monday–Sunday calendar week.' : `Starts ${formatTaskDateKey(startDate)} and repeats every ${cycleLength || '—'} days.`}</p></article><article className="task-builder-rule-card"><p className="app-eyebrow">DAILY DEADLINE</p><strong>12:00 AM IST</strong><p>There are no individual Task times. All Tasks share the system deadline.</p></article><article className="task-builder-rule-card"><p className="app-eyebrow">TASKS & COVERAGE</p><strong>{tasks.length} Tasks · {cycleLength * 7} minimum</strong><p>{validation.dayCounts.filter((day) => day.valid).length} of {validation.dayCounts.length} days meet the minimum of 7 Tasks.</p></article></div>
+      <div className="task-builder-rule-grid task-builder-rule-grid--summary"><article className="task-builder-rule-card"><p className="app-eyebrow">DAILY CYCLE</p><strong>{cycleLength || '—'} {cycleLength === 1 ? 'day' : 'days'}</strong><p>{cycleLength === 7 ? 'Monday–Sunday calendar week.' : `Starts ${formatTaskDateKey(startDate)} and repeats every ${cycleLength || '—'} days.`}</p></article><article className="task-builder-rule-card"><p className="app-eyebrow">DAILY DEADLINE</p><strong>12:00 AM IST</strong><p>There are no individual Task times. All Tasks share the system deadline.</p></article><article className="task-builder-rule-card"><p className="app-eyebrow">TASKS & COVERAGE</p><strong>{tasks.length} Tasks · {cycleLength * DAILY_TASK_MINIMUM} minimum</strong><p>{validation.dayCounts.filter((day) => day.valid).length} of {validation.dayCounts.length} days meet the minimum of {DAILY_TASK_MINIMUM} Tasks.</p></article></div>
       <aside className="task-builder-review-rules" aria-label="Important rules summary"><strong>Before you start</strong><ul><li>{loadedAllowance ? `${allowance.maximum} shared Task changes renew each Monday at 12:00 AM IST.` : 'Task edits, rescheduling and deletion share one weekly allowance.'}</li><li>A missed Task creates its linked Forfeit the next day; you have 72 hours.</li><li>An unfinished Forfeit after 72 hours costs 1 Grace Point.</li><li>{loadedPause ? `Emergency Pause currently allows ${emergencyPause.allowance} uses each IST month; activation has no separate XP fee.` : 'Emergency Pause has a monthly use limit and no separate XP fee.'}</li><li>Only normal scheduled Task completion can award XP; Forfeits do not.</li></ul></aside>
       {attempted && !validation.valid && <div className="task-builder-validation" role="alert"><AppIcon name="shield" /><div><strong>Schedule needs attention</strong><ul>{validation.issues.slice(0, 12).map((issue, index) => <li key={`${issue.type}-${index}`}>{issue.message.replaceAll('Forfeit', 'Forfeit')}</li>)}</ul></div></div>}
       <div className="task-review-days">{cycleDays.map((day) => {
         const dayTasks = getScheduledTasksForDay(tasks, day.dayNumber);
-        const isValid = dayTasks.length >= 7;
+        const isValid = dayTasks.length >= DAILY_TASK_MINIMUM;
         return <article className={`task-review-day${isValid ? ' is-valid' : ' is-incomplete'}`} key={day.dayNumber}>
-          <header><div><p className="app-eyebrow">CYCLE DAY {String(day.dayNumber).padStart(2, '0')}</p><h3>{day.label}</h3><small>{day.sublabel}</small></div><span className={isValid ? 'is-valid' : 'is-incomplete'}>{dayTasks.length} Tasks · {isValid ? 'Valid' : `${7 - dayTasks.length} more needed`}</span></header>
+          <header><div><p className="app-eyebrow">CYCLE DAY {String(day.dayNumber).padStart(2, '0')}</p><h3>{day.label}</h3><small>{day.sublabel}</small></div><span className={isValid ? 'is-valid' : 'is-incomplete'}>{dayTasks.length} Tasks · {isValid ? 'Valid' : `${DAILY_TASK_MINIMUM - dayTasks.length} more needed`}</span></header>
           {dayTasks.length ? <ul>{dayTasks.map((task) => <li key={task.id}><div><strong>{task.name}</strong><p>{task.description || 'No description provided.'}</p></div><aside><span>FORFEIT</span><strong>{task.actionTitle || 'Not configured'}</strong><p>{task.actionDescription || 'Description required.'}</p></aside></li>)}</ul> : <p className="task-review-empty">No Tasks assigned to this day yet.</p>}
         </article>;
       })}</div>
@@ -443,9 +443,9 @@ export default function CreateTaskSchedulePage() {
         {step === 6 && <button className="task-builder-button task-builder-button--primary" type="button" onClick={confirmSchedule} disabled={!validation.valid || !rulesAcknowledged || saving}>{saving ? 'Starting schedule…' : 'Start My Schedule'} <span aria-hidden="true">{saving ? '…' : '✓'}</span></button>}
       </div>
       {step === 3 && attempted && (!cycleLength || (cycleLength < 7 && !startDate)) && <p className="task-builder-confirm-hint">Choose a cycle length and its start date before continuing.</p>}
-      {step === 4 && attempted && (!tasks.length || validation.dayCounts.some((day) => !day.valid)) && <p className="task-builder-confirm-hint">Add at least 7 Tasks to every day before choosing Forfeits.</p>}
+      {step === 4 && attempted && (!tasks.length || validation.dayCounts.some((day) => !day.valid)) && <p className="task-builder-confirm-hint">Add at least {DAILY_TASK_MINIMUM} Tasks to every day before choosing Forfeits.</p>}
       {step === 5 && attempted && validation.issues.some((issue) => issue.type === 'action') && <p className="task-builder-confirm-hint">Give every scheduled Task its own Forfeit name and description before continuing.</p>}
-      {step === 6 && !validation.valid && <p className="task-builder-confirm-hint">Complete the cycle, every day’s 7 Task minimum and all Forfeit assignments before starting.</p>}
+      {step === 6 && !validation.valid && <p className="task-builder-confirm-hint">Complete the cycle, every day’s {DAILY_TASK_MINIMUM} Task minimum and all Forfeit assignments before starting.</p>}
       <p className="task-builder-disclosure"><AppIcon name="activity" />Creating a schedule does not award XP. Completing a regular scheduled Task can earn XP; Forfeits do not.</p>
     </div>
     </>
@@ -538,7 +538,7 @@ function ActiveScheduleManager({ schedule, tasks, allowance, todayDate, loading,
     <div className="task-creation-page">
       <header className="task-creation-header"><div><p className="app-eyebrow">MY PROGRESS · SCHEDULE BUILDER</p><h1>Manage your Daily Schedule</h1><p>Your active cycle has {schedule.cycleLength} {schedule.cycleLength === 1 ? 'day' : 'days'} and {tasks.length} original Tasks. Changes apply to future occurrences.</p></div><span className="app-demo-label"><i aria-hidden="true" />ACTIVE SCHEDULE</span></header>
       <section className="task-builder-panel" aria-labelledby="active-schedule-title">
-        <StepHeader eyebrow="ACTIVE TASK SCHEDULE" title="Current schedule" description="Every cycle day must retain at least seven original scheduled Tasks. All existing Tasks and their Forfeits are listed below." />
+        <StepHeader eyebrow="ACTIVE TASK SCHEDULE" title="Current schedule" description={`Every cycle day must retain at least ${DAILY_TASK_MINIMUM} original scheduled Tasks. All existing Tasks and their Forfeits are listed below.`} />
         <section className="task-builder-existing-list" aria-label="Existing Tasks grouped by cycle day">
           {activeDayTasks.map((day) => <article className="task-builder-existing-day" key={day.dayNumber} aria-labelledby={'managed-day-' + day.dayNumber}>
             <header><div><p className="app-eyebrow">CYCLE DAY {String(day.dayNumber).padStart(2, '0')}</p><h3 id={'managed-day-' + day.dayNumber}>{day.label}</h3></div><span>{day.tasks.length} {day.tasks.length === 1 ? 'Task' : 'Tasks'}</span></header>

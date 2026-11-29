@@ -72,13 +72,22 @@ test('future-effective changes exclude the current IST day and handle short-cycl
   }), '2026-11-21');
 });
 
-test('cycles 1 through 7 accept valid coverage and reject fewer than seven Tasks on any day', () => {
+test('cycles 1 through 7 accept four Tasks per day and reject under-covered days', () => {
   for (let cycleLength = 1; cycleLength <= 7; cycleLength += 1) {
     const result = validateScheduleDefinition({ cycleLength, cycleAnchorDate: '2026-11-16', tasks: tasksForCycle(cycleLength) });
     assert.equal(result.valid, true, `cycle length ${cycleLength}`);
     const insufficient = validateScheduleDefinition({ cycleLength, cycleAnchorDate: '2026-11-16', tasks: tasksForCycle(cycleLength).slice(1) });
-    assert.equal(insufficient.valid, false, `cycle length ${cycleLength} rejects six Tasks`);
+    assert.equal(insufficient.valid, false, `cycle length ${cycleLength} rejects fewer than four Tasks`);
     assert.ok(insufficient.issues.some((issue) => issue.code === 'INSUFFICIENT_TASKS'));
+    if (cycleLength > 1) {
+      const underCovered = validateScheduleDefinition({
+        cycleLength,
+        cycleAnchorDate: '2026-11-16',
+        tasks: tasksForCycle(cycleLength).map((task) => ({ ...task, cycleDays: [1] })),
+      });
+      assert.equal(underCovered.valid, false, `cycle length ${cycleLength} rejects days below four Tasks`);
+      assert.ok(underCovered.issues.some((issue) => issue.code === 'MINIMUM_TASK_COUNT_NOT_MET'));
+    }
   }
 });
 
