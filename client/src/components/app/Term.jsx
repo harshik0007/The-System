@@ -9,7 +9,7 @@ const definitions = {
   IST: 'India Standard Time, used for daily deadlines and schedule dates.',
   XP: 'Experience points earned by completing scheduled Tasks.',
   Rank: 'One of seven milestones, from Origin up to Continuum.',
-  Streak: 'Consecutive days with at least 5 scheduled Tasks completed.',
+  Streak: 'Consecutive non-paused days with at least 2 original scheduled Tasks completed. Emergency Pause preserves your Daily Streak.',
 };
 
 const termPattern = /\b(Missed Task Penalt(?:y|ies)|Grace Points?|Discipline Points?|Progression Runs?|Ranks?|Streaks?|IST|XP)\b/g;

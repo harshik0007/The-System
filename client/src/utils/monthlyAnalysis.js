@@ -1,4 +1,4 @@
-import { DISCIPLINE_TASK_MINIMUM, getRankDisciplineConfig, RANK_DISCIPLINE_CONFIG } from '../data/disciplineConfig.js';
+import { DAILY_STREAK_TASK_MINIMUM, DISCIPLINE_TASK_MINIMUM, getRankDisciplineConfig, RANK_DISCIPLINE_CONFIG } from '../data/disciplineConfig.js';
 import { RECOVERY_STATUS } from './recoveryQuestManager.js';
 import { getScheduleDaySnapshot } from './disciplineActivity.js';
 import { getIstDateKey } from './taskScheduleBuilder.js';
@@ -13,6 +13,26 @@ import { getLevelFromTotalXp } from './disciplineManager.js';
 const DAY_MS = 86_400_000;
 const IST = 'Asia/Kolkata';
 const round = (value) => Math.round((Number(value || 0) + Number.EPSILON) * 100) / 100;
+
+function isDailyStreakQualification(record) {
+  if (typeof record?.streakQualifies === 'boolean') return record.streakQualifies;
+  const streakBefore = record?.streakBefore ?? record?.currentStreakBefore;
+  const streakAfter = record?.streakAfter ?? record?.currentStreakAfter;
+  if (streakBefore != null && streakAfter != null && Number.isFinite(Number(streakBefore)) && Number.isFinite(Number(streakAfter))) {
+    return Number(streakAfter) > Number(streakBefore);
+  }
+  return Number(record?.completedTaskCount ?? record?.completedOriginalTaskCount) >= DAILY_STREAK_TASK_MINIMUM;
+}
+
+function isDailyStreakBreak(record) {
+  if (typeof record?.streakBroken === 'boolean') return record.streakBroken;
+  const streakBefore = record?.streakBefore ?? record?.currentStreakBefore;
+  const streakAfter = record?.streakAfter ?? record?.currentStreakAfter;
+  if (streakBefore != null && streakAfter != null && Number.isFinite(Number(streakBefore)) && Number.isFinite(Number(streakAfter))) {
+    return Number(streakBefore) > 0 && Number(streakAfter) === 0;
+  }
+  return Number(record?.completedTaskCount ?? record?.completedOriginalTaskCount) < DAILY_STREAK_TASK_MINIMUM;
+}
 
 export function getIstMonthKey(value = new Date()) {
   const date = value instanceof Date ? value : new Date(value);
@@ -229,11 +249,11 @@ function makeTimeline({ start, end, disciplineState, schedule, recoveryState, em
     const dailyRankBonus = xps.filter((event) => event.kind === 'daily-rank-bonus').reduce((sum, event) => sum + Math.max(0, Number(event.amount) || 0), 0);
     const xpDrain = xps.filter((event) => Number(event.amount) < 0).reduce((sum, event) => sum + Math.abs(Number(event.amount)), 0);
     const protectedDay = paused;
-    const qualifies = saved ? saved.qualificationStatus === 'qualified' || saved.qualificationStatus === 'emergency-pause-protected' : current?.completedTaskCount >= DISCIPLINE_TASK_MINIMUM;
+    const qualifies = saved ? saved.qualificationStatus === 'qualified' : !protectedDay && current?.completedTaskCount >= DISCIPLINE_TASK_MINIMUM;
     return {
       date,
       task: scheduled === null ? null : { scheduled, completed, missed, pending, finalized, completionPercent: scheduled ? Math.round((completed / scheduled) * 100) : 0 },
-      discipline: { status: protectedDay ? 'protected' : saved?.qualificationStatus === 'qualified' || (!saved && qualifies) ? 'qualified' : saved?.hasDailyResetRecord ? 'not-qualified' : date === todayKey ? 'in-progress' : 'unavailable', streakBreak: Boolean(saved?.hasDailyResetRecord && !saved.qualifies && !protectedDay), protected: protectedDay, qualifies: Boolean(qualifies) },
+      discipline: { status: protectedDay ? 'protected' : saved?.qualificationStatus === 'qualified' || (!saved && qualifies) ? 'qualified' : saved?.hasDailyResetRecord ? 'not-qualified' : date === todayKey ? 'in-progress' : 'unavailable', streakBreak: Boolean(saved?.hasDailyResetRecord && isDailyStreakBreak(saved) && !protectedDay), protected: protectedDay, qualifies: Boolean(qualifies) },
       quests: {
         generated: quests.filter((quest) => quest.activationDate === date).length,
         completed: quests.filter((quest) => quest.completedDate === date).length,
@@ -427,15 +447,15 @@ export function buildMonthlySummary({
   for (const record of allRecords) {
     if (previousRecordDate && addIstDays(record.date, -1) !== previousRecordDate) streak = 0;
     const protectedDay = Boolean(record.emergencyPause || isEmergencyPauseDate(dataPauses, record.date));
-    const qualifies = Boolean(record.qualifies || protectedDay);
+    const qualifiesForStreak = isDailyStreakQualification(record);
     if (record.date < rangeStart) {
-      streak = qualifies ? streak + 1 : 0;
+      if (!protectedDay) streak = qualifiesForStreak ? streak + 1 : 0;
       previousRecordDate = record.date;
       continue;
     }
     if (!sawMonthRecord) { streakBefore = streak; sawMonthRecord = true; }
-    if (qualifies) streak += 1;
-    else { if (streak > 0) breaks += 1; streak = 0; }
+    if (!protectedDay && qualifiesForStreak) streak += 1;
+    else if (!protectedDay) { if (streak > 0) breaks += 1; streak = 0; }
     longest = Math.max(longest, streak);
     previousRecordDate = record.date;
   }

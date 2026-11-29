@@ -1,8 +1,9 @@
-export const REQUIRED_DAILY_COMPLETIONS = 5;
+export const REQUIRED_DISCIPLINE_DAY_COMPLETIONS = 3;
+export const REQUIRED_STREAK_COMPLETIONS = 2;
 
 export function getDailyQualificationStatus(completedOriginalTaskCount, protectedByEmergencyPause = false) {
   if (protectedByEmergencyPause) return 'emergency-pause-protected';
-  return completedOriginalTaskCount >= REQUIRED_DAILY_COMPLETIONS ? 'qualified' : 'not-qualified';
+  return completedOriginalTaskCount >= REQUIRED_DISCIPLINE_DAY_COMPLETIONS ? 'qualified' : 'not-qualified';
 }
 
 export function calculateStreakResult({ currentStreak, longestStreak, lifetimeLongestStreak, qualifies, protectedByEmergencyPause = false }) {

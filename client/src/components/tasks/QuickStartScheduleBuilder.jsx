@@ -354,7 +354,7 @@ export default function QuickStartScheduleBuilder({ onCancel }) {
         </ul>
       </section>
       <div className="quick-start-facts">
-        <p><span className="quick-start-facts__icon" aria-hidden="true"><AppIcon name="activity" /></span><span className="quick-start-facts__text"><TermText>Do at least 5 a day to build your Streak.</TermText></span></p>
+        <p><span className="quick-start-facts__icon" aria-hidden="true"><AppIcon name="activity" /></span><span className="quick-start-facts__text"><TermText>Do at least 2 a day to build your Daily Streak.</TermText></span></p>
         <p><span className="quick-start-facts__icon" aria-hidden="true"><AppIcon name="shield" /></span><span className="quick-start-facts__text"><TermText>You start with 3 lives (Grace Points).</TermText></span></p>
         <p><span className="quick-start-facts__icon" aria-hidden="true"><AppIcon name="clock" /></span><span className="quick-start-facts__text"><TermText>If you miss a Task, you have 72 hours to complete its Missed Task Penalty.</TermText></span></p>
       </div>

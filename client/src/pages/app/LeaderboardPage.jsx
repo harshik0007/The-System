@@ -102,7 +102,7 @@ function CurrentMemberSummary({ member, position, category, loading }) {
   return (
     <section className="leaderboard-current" aria-labelledby="leaderboard-current-title">
       <div className="leaderboard-current__identity"><MemberAvatar member={member} compact /><div><p className="app-eyebrow">YOUR POSITION · {categoryLabel.toUpperCase()}</p><h2 id="leaderboard-current-title">Current position <span>#{position}</span></h2><p>{member.username} · Rank {member.rankNumber} — {member.rankName}</p></div></div>
-      <dl className="leaderboard-current__stats"><div><dt>LEVEL</dt><dd>{String(member.level).padStart(2, '0')}</dd></div><div><dt>TOTAL XP</dt><dd>{formatNumber(member.totalXp)}</dd></div><div><dt>CURRENT DISCIPLINE STREAK</dt><dd>{member.currentDisciplineStreak} days</dd></div></dl>
+      <dl className="leaderboard-current__stats"><div><dt>LEVEL</dt><dd>{String(member.level).padStart(2, '0')}</dd></div><div><dt>TOTAL XP</dt><dd>{formatNumber(member.totalXp)}</dd></div><div><dt>CURRENT DAILY STREAK</dt><dd>{member.currentDisciplineStreak} days</dd></div></dl>
     </section>
   );
 }

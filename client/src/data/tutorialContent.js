@@ -52,10 +52,10 @@ export const tutorialContent = [
     title: 'Discipline Points (DP)',
     body: 'Reward points for staying consistent, every day.',
     rows: [
-      ['Earn', `Finish ${DISCIPLINE_TASK_MINIMUM}+ Tasks a day. After ${originReward.cycleDays} counted days at Origin you get ${originReward.recurringDp.toFixed(2)} DP. Higher Ranks pay more.`],
+      ['Earn', `Finish ${DISCIPLINE_TASK_MINIMUM}+ Tasks for a qualifying reward day. After ${originReward.cycleDays} counted days at Origin you get ${originReward.recurringDp.toFixed(2)} DP. Higher Ranks pay more.`],
       ['Use', `Swap 1 DP for 1 life, then wait ${redemptionWaitDays} days for the next swap.`],
       ['Limit', `Max ${DISCIPLINE_POINTS_CAP} DP. They never expire.`],
-      ['Careful', 'Missing a day resets your streak, not the days you already earned.'],
+      ['Daily Streak', 'Complete 2 original Tasks on a non-paused day to continue your Daily Streak. Completing 3 or more also adds a Discipline Point reward-cycle day. Breaking your streak does not erase reward days already earned.'],
     ],
   },
   {

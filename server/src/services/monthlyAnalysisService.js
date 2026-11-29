@@ -132,7 +132,7 @@ async function buildSummary({ userId, run, monthKey, now = new Date() }) {
   const firstDiscipline = monthlyDiscipline[0];
   const lastDiscipline = monthlyDiscipline.at(-1);
   let breaks = 0;
-  for (const record of monthlyDiscipline) if (record.qualificationStatus === 'not-qualified' && record.currentStreakBefore > 0) breaks += 1;
+  for (const record of monthlyDiscipline) if (!record.protectedByEmergencyPause && record.currentStreakBefore > 0 && record.currentStreakAfter === 0) breaks += 1;
   const disciplineStats = {
     qualifyingDays: qualified,
     nonQualifyingDays: nonQualified,

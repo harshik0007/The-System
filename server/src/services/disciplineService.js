@@ -13,14 +13,14 @@ import { ConflictError, NotFoundError } from '../utils/httpErrors.js';
 import { addIstCalendarDays, getIstDateKey, isValidIstDateKey } from '../utils/ist.js';
 import { isEmergencyPauseActive } from '../utils/emergencyPauseState.js';
 import { getRankSlugForLevel } from '../utils/ranks.js';
-import { calculateRewardCycleProgress, calculateStreakResult, getDailyQualificationStatus, REQUIRED_DAILY_COMPLETIONS } from '../utils/disciplineRules.js';
+import { calculateRewardCycleProgress, calculateStreakResult, getDailyQualificationStatus, REQUIRED_DISCIPLINE_DAY_COMPLETIONS, REQUIRED_STREAK_COMPLETIONS } from '../utils/disciplineRules.js';
 import { deriveDisciplineRewardCycleCalendar, getDisciplineRewardCycleCalendarStatus, initializeDisciplineRewardCycleCalendar } from '../utils/disciplineRewardCycleCalendar.js';
 import { ensureTaskOccurrencesWithinSession } from './taskOccurrenceService.js';
 import { withMongoTransaction } from './mongoTransaction.js';
 import { createNotificationWithinSession } from './notificationService.js';
 import { isEmergencyPauseDateWithinSession } from './emergencyPauseService.js';
 
-export const DISCIPLINE_TASK_MINIMUM = REQUIRED_DAILY_COMPLETIONS;
+export const DISCIPLINE_TASK_MINIMUM = REQUIRED_DISCIPLINE_DAY_COMPLETIONS;
 export const DP_WALLET_CAP_CENTS = PROGRESSION_CONFIGURATION.disciplinePointWalletCapCents;
 export const DP_REDEMPTION_COOLDOWN_MS = 72 * 60 * 60 * 1000;
 
@@ -486,12 +486,13 @@ export async function finalizeDailyDisciplineWithinSession({
   const streakBefore = run.currentStreak;
   const cycleProgressBefore = cycle.completedQualifyingDays;
   const qualificationStatus = getDailyQualificationStatus(counts.completed, protectedByEmergencyPause);
-  const qualifies = qualificationStatus === 'qualified';
+  const qualifiesForDisciplineDay = qualificationStatus === 'qualified';
+  const qualifiesForStreak = !protectedByEmergencyPause && counts.completed >= REQUIRED_STREAK_COMPLETIONS;
   const streakResult = calculateStreakResult({
     currentStreak: streakBefore,
     longestStreak: run.longestStreak,
     lifetimeLongestStreak: user.lifetimeLongestStreak || 0,
-    qualifies,
+    qualifies: qualifiesForStreak,
     protectedByEmergencyPause,
   });
   const streakAfter = streakResult.currentStreakAfter;
@@ -500,12 +501,12 @@ export async function finalizeDailyDisciplineWithinSession({
   const cycleProgressAfter = calculateRewardCycleProgress({
     completedQualifyingDays: cycleProgressBefore,
     requiredQualifyingDays: cycle.requiredQualifyingDays,
-    qualifies,
+    qualifies: qualifiesForDisciplineDay,
     protectedByEmergencyPause,
   });
   let completedCycle = null;
 
-  if (!protectedByEmergencyPause && qualifies && cycleProgressAfter >= cycle.requiredQualifyingDays) {
+  if (!protectedByEmergencyPause && qualifiesForDisciplineDay && cycleProgressAfter >= cycle.requiredQualifyingDays) {
     const configuredRewardCents = cycle.rewardAmountCents;
     const balanceBeforeCents = centsFromDp(run.disciplinePoints);
     const actualCreditedCents = Math.min(configuredRewardCents, Math.max(0, DP_WALLET_CAP_CENTS - balanceBeforeCents));

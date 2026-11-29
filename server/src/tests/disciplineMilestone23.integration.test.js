@@ -146,38 +146,38 @@ test('M23 Discipline finalization, cycles, DP wallet/redemption and daily reset 
   // original TaskOccurrence rows; an unqualified day breaks streak but not the
   // accumulated qualifying-day count for the recurring reward cycle.
   const dailyFixture = await createFixture({ startDate: '2026-07-01' });
-  const completionCounts = [0, 1, 4, 5, 6, 7, 10];
+  const completionCounts = [0, 1, 2, 4, 5, 6, 7, 10];
   let date = dailyFixture.startDate;
   for (const completedCount of completionCounts) {
     await createOccurrences(dailyFixture, date, 10, completedCount);
     const result = await finalize(dailyFixture, date);
     assert.equal(result.record.completedOriginalTaskCount, completedCount);
-    assert.equal(result.record.qualificationStatus, completedCount >= 5 ? 'qualified' : 'not-qualified');
+    assert.equal(result.record.qualificationStatus, completedCount >= 3 ? 'qualified' : 'not-qualified');
     date = addIstCalendarDays(date, 1);
   }
   let dailyRun = await ProgressionRun.findById(dailyFixture.run._id);
   let dailyUser = await User.findById(dailyFixture.userId);
-  assert.equal(dailyRun.currentStreak, 4);
-  assert.equal(dailyRun.longestStreak, 4);
-  assert.equal(dailyUser.lifetimeLongestStreak, 4);
-  assert.equal(dailyRun.rewardCycle.qualifiedDays, 4);
+  assert.equal(dailyRun.currentStreak, 6);
+  assert.equal(dailyRun.longestStreak, 6);
+  assert.equal(dailyUser.lifetimeLongestStreak, 6);
+  assert.equal(dailyRun.rewardCycle.qualifiedDays, 5);
   assert.ok(await Notification.exists({ userId: dailyFixture.userId, eventType: 'discipline-day-qualified' }));
   assert.ok(await Notification.exists({ userId: dailyFixture.userId, eventType: 'discipline-day-not-qualified' }));
   await createOccurrences(dailyFixture, date, 10, 10);
   const paused = await finalize(dailyFixture, date, true);
   assert.equal(paused.record.qualificationStatus, 'emergency-pause-protected');
   dailyRun = await ProgressionRun.findById(dailyFixture.run._id);
-  assert.equal(dailyRun.currentStreak, 4);
-  assert.equal(dailyRun.rewardCycle.qualifiedDays, 4);
+  assert.equal(dailyRun.currentStreak, 6);
+  assert.equal(dailyRun.rewardCycle.qualifiedDays, 5);
   date = addIstCalendarDays(date, 1);
-  await createOccurrences(dailyFixture, date, 10, 4);
+  await createOccurrences(dailyFixture, date, 10, 1);
   await finalize(dailyFixture, date);
   dailyRun = await ProgressionRun.findById(dailyFixture.run._id);
   dailyUser = await User.findById(dailyFixture.userId);
   assert.equal(dailyRun.currentStreak, 0);
-  assert.equal(dailyRun.longestStreak, 4);
-  assert.equal(dailyUser.lifetimeLongestStreak, 4);
-  assert.equal(dailyRun.rewardCycle.qualifiedDays, 4);
+  assert.equal(dailyRun.longestStreak, 6);
+  assert.equal(dailyUser.lifetimeLongestStreak, 6);
+  assert.equal(dailyRun.rewardCycle.qualifiedDays, 5);
   const duplicateDate = addIstCalendarDays(date, 1);
   await createOccurrences(dailyFixture, duplicateDate, 10, 5);
   assert.equal((await finalize(dailyFixture, duplicateDate)).duplicate, false);

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { PROGRESSION_RANKS } from '../config/progressionConfiguration.js';
 import { calculateRewardCycleProgress, calculateStreakResult, getDailyQualificationStatus } from '../utils/disciplineRules.js';
 
-test('daily qualification uses the original five-task threshold and Pause is distinct', () => {
-  for (let completed = 0; completed <= 4; completed += 1) {
+test('Discipline reward-day qualification uses three original Tasks and Pause is distinct', () => {
+  for (let completed = 0; completed <= 2; completed += 1) {
     assert.equal(getDailyQualificationStatus(completed), 'not-qualified');
   }
-  for (const completed of [5, 6, 7, 8, 10]) {
+  for (const completed of [3, 4, 5, 6, 7, 8, 10]) {
     assert.equal(getDailyQualificationStatus(completed), 'qualified');
   }
   assert.equal(getDailyQualificationStatus(0, true), 'emergency-pause-protected');

@@ -93,7 +93,7 @@ function PauseDialog({ mode, durationDays, setDurationDays, now, availableCount,
             <li>Your scheduled Tasks are suspended during the pause.</li>
             <li>Your Missed Task Penalties and their deadlines are paused.</li>
             <li>No XP is deducted for active Missed Task Penalties during a pause.</li>
-            <li>Your Discipline Streak remains protected, without a fabricated qualifying day.</li>
+            <li>Your Daily Streak remains protected, without adding a Discipline Point reward day.</li>
             <li>Your recurring Discipline reward cycle keeps its existing qualifying-day progress.</li>
           </ol>
           <button className="emergency-pause-modal__primary" type="button" onClick={onClose}>Understood</button>
@@ -108,7 +108,7 @@ function PauseDialog({ mode, durationDays, setDurationDays, now, availableCount,
             </select>
           </label>
           <div className="emergency-pause-modal__times"><p><span>Starts</span><strong>{formatDateTime(now)}</strong></p><p><span>Estimated resume</span><strong>{formatDateTime(expectedResume)}</strong></p></div>
-          <div className="emergency-pause-modal__notice"><AppIcon name="activity" /><p>Scheduled Tasks and Missed Task Penalties pause. Any time left on active Missed Task Penalties is preserved, no XP is deducted during the pause, and your Discipline Streak stays protected. Your exact resume time appears after activation.</p></div>
+          <div className="emergency-pause-modal__notice"><AppIcon name="activity" /><p>Scheduled Tasks and Missed Task Penalties pause. Any time left on active Missed Task Penalties is preserved, no XP is deducted during the pause, and your Daily Streak stays protected. The pause does not add a Discipline Point reward day. Your exact resume time appears after activation.</p></div>
           <div className="emergency-pause-modal__actions"><button type="button" className="emergency-pause-modal__secondary" onClick={onClose} disabled={pending}>Cancel</button><button type="submit" className="emergency-pause-modal__primary" disabled={pending || availableCount < 1}>{pending ? 'Activating…' : 'Confirm Emergency Pause'}</button></div>
         </form>}
 

@@ -104,8 +104,8 @@ const PRIVACY_OPTIONS = [
   { key: 'currentRank', title: 'Current Rank', description: 'Show your current Rank and its badge on your public profile.' },
   { key: 'level', title: 'Level', description: 'Show your current Level.' },
   { key: 'progressionStats', title: 'Progression statistics', description: 'Show public progression statistics such as total XP.' },
-  { key: 'currentStreak', title: 'Current Discipline Streak', description: 'Show the current Discipline Streak.' },
-  { key: 'longestStreak', title: 'Longest Discipline Streak', description: 'Show your longest recorded Discipline Streak.' },
+  { key: 'currentStreak', title: 'Current Daily Streak', description: 'Show the current Daily Streak.' },
+  { key: 'longestStreak', title: 'Longest Daily Streak', description: 'Show your longest recorded Daily Streak.' },
   { key: 'disciplinePointBalance', title: 'Discipline Point balance', description: 'Show your current Discipline Point balance.' },
   { key: 'gracePointBalance', title: 'Grace Point balance', description: 'Show your current Grace Point balance.' },
 ];

@@ -20,7 +20,7 @@ const featureItems = [
   ['Progression Reset', 'Exhausted Grace Points trigger a Progression Reset that preserves the account.'],
   ['Task XP calculation', 'A 300 XP daily base pool is divided across original scheduled Tasks, then Rank multiplier and daily Rank XP cap apply. Awards are not active yet.'],
   ['Seven Ranks', 'Seven named Ranks follow a fixed lowest-to-highest order, each with a unique badge and rank-specific XP benefit.'],
-  ['Discipline Points', 'Qualifying scheduled-task streaks award Rank-based recurring rewards; the balance is capped at 4.00.'],
+  ['Discipline Points', 'Complete 3 Tasks for one qualifying Rank-based reward day. The separate Daily Streak needs 2 Tasks. The balance is capped at 4.00.'],
   ['Emergency Pause', 'Use up to 2 activations per calendar month, each lasting up to 7 consecutive days.'],
   ['Monthly Analysis', 'Compare any available months in your current progression run.'],
   ['Leaderboard', 'Competitive ordering is based on XP, missed Tasks and expired Missed Task Penalties.'],
@@ -66,7 +66,7 @@ function HowContent() {
   const details = [
     { title: 'Grace Points', body: 'Start with 3. Each Missed Task Penalty unfinished after 72 hours deducts one point.', href: '/rules#grace-points' },
     { title: 'Emergency Pause', body: 'Up to 2 activations per calendar month, each lasting up to 7 consecutive days. A protected date does not break or pause Discipline.', href: '/rules#emergency-pause' },
-    { title: 'Discipline Points', body: 'Qualify with 5 completed original scheduled tasks per non-paused day. Rank-based cycle rewards use a 4.00 point cap.', href: '/rules#discipline-points' },
+    { title: 'Discipline Points', body: 'Complete 3 original scheduled Tasks for a qualifying reward-cycle day. Your separate Daily Streak needs 2. Rank-based cycle rewards use a 4.00 point cap.', href: '/rules#discipline-points' },
   ].map((item, i) => ({ ...item, label: `0${i + 1}`, icon: '◇', action: 'Read rule' }));
   return <><ContentSection id="lifecycle" title="A deliberate daily cycle"><InfoGrid items={lifecycle} columns={4} /></ContentSection><ContentSection title="The details that matter"><InfoGrid items={details} columns={3} /></ContentSection></>;
 }
@@ -78,7 +78,7 @@ function RulesContent() {
       id: 'sixty-second-essentials', title: 'The essentials',
       content: <ol>
         <li><TermText>Plan: pick at least 4 Tasks for your day. Finish them before 12:00 AM India time (IST).</TermText></li>
-        <li><TermText>Complete at least 5 of them and the day counts. Counted days build your Streak and earn Discipline Points.</TermText></li>
+        <li><TermText>Complete 3 Tasks for a Discipline Point reward day. Complete 2 to continue your Daily Streak.</TermText></li>
         <li><TermText>Every Task you finish earns XP. XP raises your Level. Levels unlock 7 Ranks, from Origin up to Continuum.</TermText></li>
         <li><TermText>Miss a Task? Its Missed Task Penalty becomes active. You have 72 hours to complete it.</TermText></li>
         <li><TermText>Don't do it in time and you lose 1 Grace Point. Grace Points are your lives: you start with 3. Lose them all and you start a fresh Progression Run from Origin.</TermText></li>
@@ -92,7 +92,7 @@ function RulesContent() {
         <li><TermText>The deadline for everything is midnight IST. Unfinished Tasks don't carry over.</TermText></li>
         <li>Each scheduled Task counts equally toward your daily completion percentage.</li>
         <li>You can add a note to a Task, but it's optional. Nothing is checked or uploaded.</li>
-        <li><TermText>Missed Task Penalties don't count toward your 5 Tasks for the day.</TermText></li>
+        <li><TermText>Only completed original Tasks count: 3 for a Discipline Point reward day and 2 for your Daily Streak. Missed Task Penalties do not count.</TermText></li>
       </ul>,
     },
     {
@@ -110,7 +110,7 @@ function RulesContent() {
         <li><TermText>XP: earned by finishing Tasks. More XP means a higher Level and Rank.</TermText></li>
         <li><TermText>Grace Points (GP): your lives. You start with 3.</TermText></li>
         <li><TermText>Discipline Points (DP): rewards for consistent days. The balance is capped at 4.00. Swap 1 DP for 1 GP any time, then wait 72 hours before the next swap.</TermText></li>
-        <li><TermText>Streak: days in a row with at least 5 Tasks done. Missing a day resets the Streak but keeps progress already earned toward your next reward.</TermText></li>
+        <li><TermText>Daily Streak: consecutive non-paused days with at least 2 Tasks completed. A 2-task day continues the streak without adding Discipline Point reward-cycle progress; 3 or more does both.</TermText></li>
       </ul>,
     },
     {

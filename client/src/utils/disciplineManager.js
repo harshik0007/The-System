@@ -2,6 +2,7 @@ import {
   DISCIPLINE_POINTS_CAP,
   DISCIPLINE_POINTS_START,
   DISCIPLINE_TASK_MINIMUM,
+  DAILY_STREAK_TASK_MINIMUM,
   GRACE_REDEMPTION_COOLDOWN_HOURS,
   RANK_DISCIPLINE_CONFIG,
   RECOVERY_QUEST_XP_DRAIN_RATE,
@@ -173,16 +174,23 @@ export function processDailyReset(state, {
   const scheduled = Math.max(0, Math.floor(scheduledTaskCount));
   const completed = Math.min(scheduled, Math.max(0, Math.floor(completedTaskCount)));
   const protectedDay = Boolean(emergencyPause);
-  const qualified = protectedDay || completed >= DISCIPLINE_TASK_MINIMUM;
+  const qualifiesForDisciplineDay = !protectedDay && completed >= DISCIPLINE_TASK_MINIMUM;
+  const qualifiesForStreak = !protectedDay && completed >= DAILY_STREAK_TASK_MINIMUM;
   const rankAtReset = getRankDisciplineConfig(state.currentRankSlug);
   let recurringRewardAwarded = 0;
   let next = { ...state, dailyRecords: { ...state.dailyRecords } };
   const streakBefore = state.currentStreak;
   next.totalCompletedScheduledTasks += completed;
 
-  if (qualified) {
+  if (qualifiesForStreak) {
     next.currentStreak += 1;
     next.longestStreak = Math.max(next.longestStreak, next.currentStreak);
+  } else if (!protectedDay) {
+    next.currentStreak = 0;
+    next.lastStreakBreakDate = dateKey;
+  }
+
+  if (qualifiesForDisciplineDay) {
     next.totalQualifyingDays += 1;
     next.lastQualifyingDate = dateKey;
     next.cycle = { ...next.cycle, progress: next.cycle.progress + 1 };
@@ -198,10 +206,6 @@ export function processDailyReset(state, {
       recurringRewardAwarded = next.dpEvents[0]?.amount || 0;
       next.cycle = nextCycleForRank(next.currentRankSlug, next.cycle.completedCycles + 1);
     }
-  } else {
-    next.currentStreak = 0;
-    next.lastStreakBreakDate = dateKey;
-    next.cycle = nextCycleForRank(next.currentRankSlug, next.cycle.completedCycles);
   }
 
   const levelBeforeDrain = getLevelFromTotalXp(next.totalXp);
@@ -261,12 +265,13 @@ export function processDailyReset(state, {
     scheduledTaskCount: scheduled,
     completedTaskCount: completed,
     completionPercent: scheduled ? Math.round((completed / scheduled) * 100) : 0,
-    qualifies: qualified,
-    qualificationStatus: protectedDay ? 'emergency-pause-protected' : qualified ? 'qualified' : 'not-qualified',
+    qualifies: qualifiesForDisciplineDay,
+    qualificationStatus: protectedDay ? 'emergency-pause-protected' : qualifiesForDisciplineDay ? 'qualified' : 'not-qualified',
     emergencyPause: protectedDay,
     streakBefore,
     streakAfter: next.currentStreak,
-    streakBroken: !qualified && !protectedDay && streakBefore > 0,
+    streakQualifies: qualifiesForStreak,
+    streakBroken: !qualifiesForStreak && !protectedDay && streakBefore > 0,
     xpDrained: drainEvent.amount,
     dailyRankXpAwarded: dailyXpAmount,
     dpRewardAwarded: recurringRewardAwarded,

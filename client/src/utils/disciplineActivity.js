@@ -1,5 +1,6 @@
 import { getCycleDay, getIstDateKey, getTaskOccurrenceKey } from './taskScheduleBuilder.js';
 import { isEmergencyPauseDate } from './emergencyPauseManager.js';
+import { DISCIPLINE_TASK_MINIMUM } from '../data/disciplineConfig.js';
 
 export function addIstCalendarDays(dateKey, amount) {
   const date = new Date(`${dateKey}T12:00:00Z`);
@@ -65,7 +66,7 @@ export function getVisibleActivityRecord({ dateKey, disciplineState, schedule, t
     : savedRecord;
   const taskSnapshot = getScheduleDaySnapshot(schedule, dateKey, { todayKey });
   const isCurrentDay = dateKey === todayKey;
-  const qualifies = emergencyPause || taskSnapshot.completedTaskCount >= 5;
+  const qualifies = !emergencyPause && taskSnapshot.completedTaskCount >= DISCIPLINE_TASK_MINIMUM;
   return {
     date: dateKey,
     scheduledTaskCount: taskSnapshot.scheduledTaskCount,

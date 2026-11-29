@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { RECOVERY_STATUS } from '../../utils/recoveryQuestManager.js';
 import { getFirstRunProgress } from '../../utils/firstRunProgress.js';
 import { selectEligibleTaskOccurrences } from '../../utils/taskOccurrenceSelection.js';
+import { DISCIPLINE_TASK_MINIMUM } from '../../data/disciplineConfig.js';
 import '../../styles/public-pages.css';
 import '../../styles/dashboard-redesign.css';
 import '../../styles/first-run-help.css';
@@ -258,7 +259,7 @@ export default function DashboardPage() {
           {backendLoaded && serverDiscipline?.activeRewardCycle
             ? <p className="dashboard-discipline-cycle">Rank {serverDiscipline.activeRewardCycle.rank.number} · {serverDiscipline.activeRewardCycle.rank.name} cycle <strong>+{Number(serverDiscipline.activeRewardCycle.rewardAmount).toFixed(2)} DP</strong> · {serverDiscipline.activeRewardCycle.completedQualifyingDays}/{serverDiscipline.activeRewardCycle.requiredQualifyingDays} qualifying days · {serverDiscipline.activeRewardCycle.remainingQualifyingDays} remaining{serverDiscipline.redemption?.remainingMs > 0 ? ` · DP redemption available ${remainingLabel(serverDiscipline.redemption.remainingMs)}` : ''}</p>
             : backendLoaded
-              ? <p className="dashboard-discipline-cycle">{serverDiscipline?.today?.status === 'qualified' ? 'Today is Qualified' : serverDiscipline?.today?.status === 'emergency-pause-protected' ? 'Today is protected by Emergency Pause' : serverDiscipline?.today?.status === 'not-qualified' ? 'Today was not qualified' : 'Today is In Progress'} · {serverDiscipline?.today?.completedOriginalTaskCount ?? 0}/{serverDiscipline?.today?.requiredTaskCount ?? 5} original Tasks</p>
+              ? <p className="dashboard-discipline-cycle">{serverDiscipline?.today?.status === 'qualified' ? 'Today is Qualified' : serverDiscipline?.today?.status === 'emergency-pause-protected' ? 'Today is protected by Emergency Pause' : serverDiscipline?.today?.status === 'not-qualified' ? 'Today was not qualified' : 'Today is In Progress'} · {serverDiscipline?.today?.completedOriginalTaskCount ?? 0}/{serverDiscipline?.today?.requiredTaskCount ?? DISCIPLINE_TASK_MINIMUM} original Tasks</p>
               : <p className="dashboard-discipline-cycle">Next Rank {rankReward.number} reward <strong>+{disciplineState.cycle.rewardDp.toFixed(2)} DP</strong> · {disciplineState.cycle.progress}/{disciplineState.cycle.requiredDays} qualifying days</p>}
           <Link className="app-panel__footer-link" to="/app/discipline">Open Discipline <AppIcon name="arrow" /></Link>
         </section>

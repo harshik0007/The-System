@@ -31,7 +31,7 @@ function EmergencyPauseBanner({ pause }) {
     <span className="app-emergency-pause-banner__icon" aria-hidden="true"><AppIcon name="shield" /></span>
     <div className="app-emergency-pause-banner__copy">
       <strong>Emergency Pause is active</strong>
-      <p>Scheduled Tasks and Missed Task Penalties are paused. Your Discipline Streak remains protected.</p>
+      <p>Scheduled Tasks and Missed Task Penalties are paused. Your Daily Streak remains protected.</p>
     </div>
     {formattedResume && <span className="app-emergency-pause-banner__resume">Scheduled resume <time dateTime={resumeAt.toISOString()}>{formattedResume} IST</time></span>}
   </aside>;

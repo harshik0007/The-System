@@ -1,6 +1,7 @@
 import { ranks } from './ranks.js';
 
-export const DISCIPLINE_TASK_MINIMUM = 5;
+export const DISCIPLINE_TASK_MINIMUM = 3;
+export const DAILY_STREAK_TASK_MINIMUM = 2;
 export const DISCIPLINE_POINTS_CAP = 4;
 export const DISCIPLINE_POINTS_START = 1.25;
 export const GRACE_POINT_START = 3;
