@@ -14,6 +14,7 @@ export default function RecoveryCodesPage() {
   const { notifySuccess, notifyError, notifyInfo } = useFlashMessages();
   const codes = useMemo(() => Array.isArray(location.state?.codes) ? location.state.codes : [], [location.state]);
   const next = typeof location.state?.next === 'string' && location.state.next.startsWith('/app/') ? location.state.next : '/app/tasks/create';
+  const continueLabel = next === '/app/getting-started' ? 'Continue to Getting Started' : next.startsWith('/app/settings') ? 'Return to Settings' : 'Continue to schedule setup';
   const [acknowledged, setAcknowledged] = useState(false);
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export default function RecoveryCodesPage() {
     <div className="auth-recovery-code-grid" aria-label="Ten one-time recovery codes">{codes.map((code, index) => <code key={`${index}-${code}`}><span>{String(index + 1).padStart(2, '0')}</span>{code}</code>)}</div>
     <div className="auth-recovery-code-actions"><button className="auth-secondary-button" type="button" onClick={copyCodes}>Copy codes</button><button className="auth-secondary-button" type="button" onClick={downloadCodes}>Download codes</button></div>
     <div className="auth-checkbox-row"><input id="recovery-saved" type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} /><label htmlFor="recovery-saved">I have saved these recovery codes in a private place.</label></div>
-    <PrimaryButton disabled={!acknowledged} onClick={() => navigate(next, { replace: true })}>Continue to schedule setup</PrimaryButton>
+    <PrimaryButton disabled={!acknowledged} onClick={() => navigate(next, { replace: true })}>{continueLabel}</PrimaryButton>
     <p className="auth-switch"><Link to="/app/settings?category=security">Account security</Link></p>
   </AuthCard></AuthLayout>;
 }

@@ -7,7 +7,6 @@ import PrimaryButton from '../../components/auth/PrimaryButton.jsx';
 import AuthNotice from '../../components/auth/AuthNotice.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useFlashMessages } from '../../context/FlashMessageContext.jsx';
-import { safeAuthenticatedDestination } from '../../utils/authNavigation.js';
 
 const USERNAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]{2,23}$/;
 
@@ -68,8 +67,7 @@ export default function GoogleProfileCompletionPage() {
     setBusy(true);
     try {
       await completeGoogleSignup({ ...form, username: form.username.trim(), firstName: form.firstName.trim(), middleName: form.middleName.trim(), lastName: form.lastName.trim() });
-      const returnTo = new URLSearchParams(location.search).get('returnTo') || location.state?.from;
-      navigate(safeAuthenticatedDestination(returnTo), { replace: true });
+      navigate('/app/getting-started', { replace: true });
     } catch (requestError) {
       notifyError(requestError?.message || 'Your account could not be completed. Review the details and retry.');
     } finally { setBusy(false); }

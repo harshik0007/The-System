@@ -50,7 +50,7 @@ export default function SignUpPage() {
 
   const openRecoveryCodes = (result) => navigate('/recovery-codes', {
     replace: true,
-    state: { codes: result.recoveryCodes, next: '/app/tasks/create' },
+    state: { codes: result.recoveryCodes, next: '/app/getting-started' },
   });
 
   const submit = async (event) => {

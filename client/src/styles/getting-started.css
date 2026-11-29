@@ -4,6 +4,7 @@
   place-items: center;
   padding: 24px 0;
 }
+.getting-started__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
 .getting-started__card {
   display: grid;
@@ -32,8 +33,8 @@
   gap: 22px;
   animation: getting-started-fade-in 200ms ease-out both;
 }
-.getting-started__icon { display: grid; width: 112px; height: 112px; place-items: center; border: 1px solid var(--border-interactive); border-radius: 32px; background: var(--surface-selected); color: var(--silver-indigo); box-shadow: 0 14px 34px color-mix(in srgb, var(--silver-indigo) 12%, transparent); }
-.getting-started__icon .app-icon { width: 54px; height: 54px; stroke-width: 1.5; }
+.getting-started__icon { display: grid; width: 128px; height: 128px; place-items: center; border: 1px solid var(--border-interactive); border-radius: 36px; background: var(--surface-selected); color: var(--silver-indigo); box-shadow: 0 14px 34px color-mix(in srgb, var(--silver-indigo) 12%, transparent); }
+.getting-started__icon .app-icon { width: 60px; height: 60px; stroke-width: 1.5; }
 .getting-started__copy { display: grid; min-width: 0; justify-items: center; gap: 18px; text-align: center; }
 .getting-started__copy h1 { max-width: 22ch; margin: 0; color: var(--color-text); font-size: clamp(2.25rem, 4vw, 2.75rem); line-height: 1.12; letter-spacing: -.045em; }
 .getting-started__copy h1:focus { outline: 0; }
@@ -73,6 +74,9 @@
 .getting-started__controls .app-button--primary { display: inline-flex; align-items: center; gap: 10px; }
 .getting-started__hint { margin: -12px 0 0; color: var(--color-muted); font-size: 12px; line-height: 1.4; text-align: right; }
 .getting-started :is(a, button):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.getting-started--reduced-motion *,
+.getting-started--reduced-motion *::before,
+.getting-started--reduced-motion *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 
 @keyframes getting-started-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
